@@ -20,7 +20,8 @@ function Btn({title,onPress,secondary=false,disabled=false}:{title:string;onPres
 }
 function Pill({children,color=C.blue}:{children:React.ReactNode;color?:string}) { return <View style={[s.pill,{backgroundColor:color+"18"}]}><Text style={[s.pillText,{color}]}>{children}</Text></View>; }
 const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(Number(n||0))+" FCFA";
-const statusNames:Record<string,string>={awaiting_payment:"À payer",paid:"Payée",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",completed:"Terminée",rejected:"Refusée",cancelled:"Annulée"};\nconst statusLabel=(v:string)=>statusNames[v]||v;
+const statusNames:Record<string,string>={awaiting_payment:"À payer",paid:"Payée",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",completed:"Terminée",rejected:"Refusée",cancelled:"Annulée"};
+const statusLabel=(v:string)=>statusNames[v]||v;
 const statusColor=(v:string)=>v==="ready"||v==="completed"?"#16845B":v==="rejected"||v==="cancelled"?"#C54848":v==="preparing"?"#B47B20":C.blue;
 
 export default function App() {
