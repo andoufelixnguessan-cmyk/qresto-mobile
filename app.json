@@ -2,14 +2,14 @@
   "expo": {
     "name": "QRESTO",
     "slug": "qresto-mobile",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "qresto",
     "icon": "./assets/qresto-icon.png",
     "android": {
       "package": "com.qresto.mobile",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/qresto-icon.png",
         "backgroundColor": "#101C32"
