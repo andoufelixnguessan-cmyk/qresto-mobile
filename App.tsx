@@ -1,58 +1,146 @@
-import React, { useEffect, useState } from "react";
-import { ActivityIndicator, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
+import QRCode from "react-native-qrcode-svg";
 import { supabase } from "./lib/supabase";
 
-const C = { navy: "#101B33", blue: "#246BFD", gold: "#D6AD62", cream: "#F7F5F0", ink: "#182238", muted: "#778197", white: "#FFFFFF" };
+const C = { navy:"#101B33", blue:"#246BFD", gold:"#D6AD62", cream:"#F7F5F0", ink:"#182238", muted:"#778197", white:"#FFFFFF", line:"#E8E6E0", green:"#16845B", red:"#C54848" };
+const WEB_URL = "https://qresto-app-filiaxroymen10-7966.vercel.app";
+type Tab = "Accueil" | "Commandes" | "Menu" | "Tables & QR" | "Restaurant";
+type Restaurant = { id:string; name:string; slug:string; address:string|null; phone:string|null; currency:string; };
+type Order = { id:string; order_number:number; customer_name:string|null; customer_note:string|null; status:string; total_xof:number; created_at:string; table_id:string|null; };
+type Product = { id:string; name:string; description:string|null; price_xof:number; is_available:boolean; category_id:string|null; };
+type Table = { id:string; table_name:string; capacity:number|null; qr_token:string; is_active:boolean; };
+
+function Field({label,value,onChangeText,placeholder,keyboardType="default",secureTextEntry=false}:{label:string;value:string;onChangeText:(v:string)=>void;placeholder?:string;keyboardType?:any;secureTextEntry?:boolean}) {
+  return <View style={{marginBottom:13}}><Text style={s.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor="#9AA2B1" keyboardType={keyboardType} secureTextEntry={secureTextEntry} autoCapitalize={keyboardType==="email-address"?"none":"sentences"} style={s.input}/></View>;
+}
+function Btn({title,onPress,secondary=false,disabled=false}:{title:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}) {
+  return <Pressable onPress={onPress} disabled={disabled} style={[s.btn,secondary&&s.btnSecondary,disabled&&{opacity:.55}]}><Text style={[s.btnText,secondary&&{color:C.navy}]}>{title}</Text></Pressable>;
+}
+function Pill({children,color=C.blue}:{children:React.ReactNode;color?:string}) { return <View style={[s.pill,{backgroundColor:color+"18"}]}><Text style={[s.pillText,{color}]}>{children}</Text></View>; }
+const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(Number(n||0))+" FCFA";
+const statusLabel=(v:string)=>({awaiting_payment:"À payer",paid:"Payée",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",completed:"Terminée",rejected:"Refusée",cancelled:"Annulée"}[v]||v);
+const statusColor=(v:string)=>v==="ready"||v==="completed"?"#16845B":v==="rejected"||v==="cancelled"?"#C54848":v==="preparing"?"#B47B20":C.blue;
 
 export default function App() {
-  const [session, setSession] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [session,setSession]=useState<any>(null);
+  const [loading,setLoading]=useState(true);
+  const [authMode,setAuthMode]=useState<"login"|"signup">("login");
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [fullName,setFullName]=useState("");
+  const [busy,setBusy]=useState(false); const [authMessage,setAuthMessage]=useState("");
+  const [restaurant,setRestaurant]=useState<Restaurant|null>(null);
+  const [restaurantName,setRestaurantName]=useState(""); const [restaurantAddress,setRestaurantAddress]=useState(""); const [restaurantPhone,setRestaurantPhone]=useState("");
+  const [tab,setTab]=useState<Tab>("Accueil");
+  const [orders,setOrders]=useState<Order[]>([]); const [products,setProducts]=useState<Product[]>([]); const [tables,setTables]=useState<Table[]>([]);
+  const [categories,setCategories]=useState<any[]>([]);
+  const [refreshing,setRefreshing]=useState(false);
+  const [newTableName,setNewTableName]=useState(""); const [newCapacity,setNewCapacity]=useState("4");
+  const [profileName,setProfileName]=useState("");
 
-  useEffect(() => {
-    if (!supabase) { setLoading(false); return; }
-    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => listener.subscription.unsubscribe();
-  }, []);
+  useEffect(()=>{
+    if(!supabase){setLoading(false);return;}
+    supabase.auth.getSession().then(({data,error})=>{if(error) setAuthMessage(error.message);setSession(data.session);setLoading(false);});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,next)=>{setSession(next);if(!next){setRestaurant(null);setOrders([]);setProducts([]);setTables([]);}});
+    return ()=>subscription.unsubscribe();
+  },[]);
 
-  return (
-    <SafeAreaView style={s.safe}>
-      <ExpoStatusBar style="light" />
-      <StatusBar barStyle="light-content" backgroundColor={C.navy} />
-      <View style={s.header}>
-        <View style={s.logo}><Text style={s.logoText}>Q</Text></View>
-        <View><Text style={s.brand}>QRESTO</Text><Text style={s.tagline}>SIMPLIFIEZ. COMMANDEZ. SAVOUREZ.</Text></View>
-      </View>
-      {loading ? <View style={s.center}><ActivityIndicator color={C.blue} /><Text style={s.muted}>Chargement de votre espace…</Text></View> :
-        <ScrollView contentContainerStyle={s.content}>
-          <Text style={s.eyebrow}>ESPACE RESTAURATEUR</Text>
-          <Text style={s.title}>{session ? "Bienvenue sur QRESTO" : "Votre restaurant, à portée de main."}</Text>
-          <Text style={s.body}>{session ? "Votre session est active. Les modules de gestion arrivent progressivement." : "Gérez vos commandes, votre menu et vos tables depuis une seule application."}</Text>
-          {!supabase && <View style={s.notice}><Text style={s.noticeTitle}>Configuration nécessaire</Text><Text style={s.body}>Ajoutez les variables Supabase dans le fichier .env pour connecter votre espace.</Text></View>}
-          {supabase && !session && <View style={s.notice}><Text style={s.noticeTitle}>Connexion requise</Text><Text style={s.body}>La connexion sera activée dans la prochaine étape de l'intégration.</Text></View>}
-          <View style={s.grid}>
-            {[
-              ["01","Commandes","Suivez les commandes en temps réel."],
-              ["02","Menu","Gérez plats, catégories et prix."],
-              ["03","Tables & QR","Créez et gérez les QR codes."],
-              ["04","Restaurant","Configurez votre établissement."]
-            ].map(([n,t,d]) => <View key={n} style={s.card}><Text style={s.number}>{n}</Text><Text style={s.cardTitle}>{t}</Text><Text style={s.cardBody}>{d}</Text></View>)}
-          </View>
-          <Text style={s.footer}>QRESTO MOBILE · VERSION DE DÉMARRAGE</Text>
-        </ScrollView>
-      }
-    </SafeAreaView>
-  );
+  const loadWorkspace=useCallback(async()=>{
+    if(!supabase||!session?.user?.id)return;
+    setRefreshing(true);
+    try{
+      const {data:member,error:memberError}=await supabase.from("restaurant_members").select("restaurant_id,role,restaurants(id,name,slug,address,phone,currency)").eq("user_id",session.user.id).limit(1).maybeSingle();
+      if(memberError)throw memberError;
+      const r=(member as any)?.restaurants;
+      if(!r){setRestaurant(null);setRefreshing(false);return;}
+      setRestaurant(r as Restaurant);
+      const [o,p,t,c,profile]=await Promise.all([
+        supabase.from("orders").select("id,order_number,customer_name,customer_note,status,total_xof,created_at,table_id").eq("restaurant_id",r.id).order("created_at",{ascending:false}).limit(40),
+        supabase.from("products").select("id,name,description,price_xof,is_available,category_id").eq("restaurant_id",r.id).order("sort_order"),
+        supabase.from("restaurant_tables").select("id,table_name,capacity,qr_token,is_active").eq("restaurant_id",r.id).order("created_at"),
+        supabase.from("categories").select("id,name,sort_order,is_active").eq("restaurant_id",r.id).order("sort_order"),
+        supabase.from("profiles").select("full_name").eq("id",session.user.id).maybeSingle()
+      ]);
+      if(o.error)throw o.error;if(p.error)throw p.error;if(t.error)throw t.error;if(c.error)throw c.error;
+      setOrders((o.data||[]) as Order[]);setProducts((p.data||[]) as Product[]);setTables((t.data||[]) as Table[]);setCategories(c.data||[]);
+      setProfileName(profile.data?.full_name||session.user.email||"");
+    }catch(e:any){Alert.alert("Chargement impossible",e.message||"Une erreur est survenue.");}
+    finally{setRefreshing(false);}
+  },[session?.user?.id]);
+
+  useEffect(()=>{if(session)loadWorkspace();},[session?.user?.id,loadWorkspace]);
+  useEffect(()=>{
+    if(!supabase||!restaurant?.id)return;
+    const channel=supabase.channel("qresto-orders-"+restaurant.id).on("postgres_changes",{event:"*",schema:"public",table:"orders",filter:"restaurant_id=eq."+restaurant.id},()=>loadWorkspace()).subscribe();
+    return ()=>{supabase.removeChannel(channel);};
+  },[restaurant?.id,loadWorkspace]);
+
+  const signIn=async()=>{
+    if(!supabase)return;setBusy(true);setAuthMessage("");
+    const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
+    setBusy(false);if(error)setAuthMessage(error.message);
+  };
+  const signUp=async()=>{
+    if(!supabase)return;setBusy(true);setAuthMessage("");
+    const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim()}}});
+    setBusy(false);
+    if(error){setAuthMessage(error.message);return;}
+    if(!data.session)setAuthMessage("Compte créé. Vérifie ton e-mail pour confirmer l'inscription, puis connecte-toi.");
+    else setAuthMessage("Compte créé. Termine la configuration de ton restaurant.");
+  };
+  const createRestaurant=async()=>{
+    if(!supabase||!session?.user?.id||!restaurantName.trim())return;
+    setBusy(true);
+    const slug=restaurantName.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+Math.random().toString(36).slice(2,6);
+    const {data:r,error}=await supabase.from("restaurants").insert({name:restaurantName.trim(),slug,address:restaurantAddress.trim()||null,phone:restaurantPhone.trim()||null,created_by:session.user.id}).select("id").single();
+    if(error){setBusy(false);Alert.alert("Création impossible",error.message);return;}
+    const {error:memberError}=await supabase.from("restaurant_members").insert({restaurant_id:r.id,user_id:session.user.id,role:"owner"});
+    setBusy(false);if(memberError){Alert.alert("Accès à finaliser",memberError.message);return;}loadWorkspace();
+  };
+  const updateStatus=async(id:string,status:string)=>{
+    if(!supabase||!restaurant)return;
+    const {error}=await supabase.from("orders").update({status}).eq("id",id).eq("restaurant_id",restaurant.id);
+    if(error)Alert.alert("Modification impossible",error.message);else loadWorkspace();
+  };
+  const addTable=async()=>{
+    if(!supabase||!restaurant||!newTableName.trim())return;
+    const {error}=await supabase.from("restaurant_tables").insert({restaurant_id:restaurant.id,table_name:newTableName.trim(),capacity:Math.max(1,Number(newCapacity)||1)});
+    if(error)Alert.alert("Ajout impossible",error.message);else{setNewTableName("");loadWorkspace();}
+  };
+  const toggleProduct=async(p:Product)=>{
+    if(!supabase||!restaurant)return;
+    const {error}=await supabase.from("products").update({is_available:!p.is_available}).eq("id",p.id).eq("restaurant_id",restaurant.id);
+    if(error)Alert.alert("Modification impossible",error.message);else loadWorkspace();
+  };
+  const updateRestaurant=async()=>{
+    if(!supabase||!restaurant)return;
+    const {error}=await supabase.from("restaurants").update({name:restaurantName.trim()||restaurant.name,address:restaurantAddress.trim()||null,phone:restaurantPhone.trim()||null}).eq("id",restaurant.id);
+    if(error)Alert.alert("Enregistrement impossible",error.message);else{Alert.alert("Enregistré","Les informations du restaurant ont été mises à jour.");loadWorkspace();}
+  };
+  const logout=async()=>{await supabase?.auth.signOut();};
+  const recentOrders=useMemo(()=>orders.slice(0,5),[orders]);
+  const activeOrders=orders.filter(o=>!["completed","rejected","cancelled"].includes(o.status));
+  const totalToday=orders.filter(o=>new Date(o.created_at).toDateString()===new Date().toDateString()&&!["rejected","cancelled"].includes(o.status)).reduce((a,o)=>a+Number(o.total_xof),0);
+
+  if(loading)return <SafeAreaView style={s.safe}><View style={s.center}><ActivityIndicator color={C.blue}/><Text style={s.muted}>Ouverture de QRESTO…</Text></View></SafeAreaView>;
+  if(!supabase)return <SafeAreaView style={s.safe}><View style={s.header}><Brand/></View><View style={s.form}><Text style={s.heading}>Connexion à configurer</Text><Text style={s.sub}>Les variables Supabase EXPO_PUBLIC_SUPABASE_URL et EXPO_PUBLIC_SUPABASE_ANON_KEY sont nécessaires pour connecter l'application.</Text></View></SafeAreaView>;
+  if(!session)return <SafeAreaView style={s.safe}><ExpoStatusBar style="light"/><StatusBar barStyle="light-content" backgroundColor={C.navy}/><View style={s.header}><Brand/></View><KeyboardAvoidingView behavior={Platform.OS==="ios"?"padding":undefined} style={{flex:1}}><ScrollView contentContainerStyle={s.form}><Pill color={C.blue}>ESPACE RESTAURATEUR</Pill><Text style={s.heading}>{authMode==="login"?"Ravi de te revoir.":"Crée ton espace QRESTO."}</Text><Text style={s.sub}>Gère ton établissement, tes commandes et tes QR codes au même endroit.</Text>{authMode==="signup"&&<Field label="Nom complet" value={fullName} onChangeText={setFullName} placeholder="Ton nom"/>}<Field label="Adresse e-mail" value={email} onChangeText={setEmail} placeholder="nom@exemple.com" keyboardType="email-address"/><Field label="Mot de passe" value={password} onChangeText={setPassword} placeholder="Au moins 6 caractères" secureTextEntry/><Btn title={busy?"Patiente…":authMode==="login"?"Se connecter":"Créer mon compte"} onPress={authMode==="login"?signIn:signUp} disabled={busy||!email.trim()||password.length<6}/>{!!authMessage&&<Text style={s.feedback}>{authMessage}</Text>}<Pressable onPress={()=>{setAuthMode(authMode==="login"?"signup":"login");setAuthMessage("");}} style={{padding:16,alignItems:"center"}}><Text style={s.link}>{authMode==="login"?"Pas encore de compte ? Créer un compte":"Déjà inscrit ? Se connecter"}</Text></Pressable><Text style={s.small}>En continuant, tu acceptes d'utiliser QRESTO pour la gestion de ton établissement.</Text></ScrollView></KeyboardAvoidingView></SafeAreaView>;
+  if(!restaurant)return <SafeAreaView style={s.safe}><ExpoStatusBar style="light"/><View style={s.header}><Brand/></View><ScrollView contentContainerStyle={s.form}><Pill>PREMIÈRE CONFIGURATION</Pill><Text style={s.heading}>Ajoutons ton restaurant.</Text><Text style={s.sub}>Ces informations permettront de créer ton espace de gestion.</Text><Field label="Nom du restaurant *" value={restaurantName} onChangeText={setRestaurantName} placeholder="Ex. Le Jardin d'Abidjan"/><Field label="Adresse" value={restaurantAddress} onChangeText={setRestaurantAddress} placeholder="Commune, quartier…"/><Field label="Téléphone" value={restaurantPhone} onChangeText={setRestaurantPhone} placeholder="+225 …" keyboardType="phone-pad"/><Btn title={busy?"Création…":"Créer mon restaurant"} onPress={createRestaurant} disabled={busy||!restaurantName.trim()}/><Btn title="Me déconnecter" secondary onPress={logout}/></ScrollView></SafeAreaView>;
+
+  const renderHome=()=> <><View style={s.welcome}><Text style={s.eyebrow}>VOTRE ACTIVITÉ</Text><Text style={s.heading}>{restaurant.name}</Text><Text style={s.sub}>Voici ce qui se passe dans ton restaurant aujourd'hui.</Text></View><View style={s.stats}><Stat label="Commandes actives" value={String(activeOrders.length)}/><Stat label="Chiffre du jour" value={money(totalToday)}/><Stat label="Articles au menu" value={String(products.length)}/></View><Section title="Commandes récentes" action="Tout voir" onAction={()=>setTab("Commandes")}/>{recentOrders.length?recentOrders.map(o=><OrderCard key={o.id} order={o} onStatus={updateStatus}/>):<Empty title="Aucune commande pour le moment" body="Les commandes passées depuis les QR codes apparaîtront ici."/>}<Section title="Accès rapide"/><View style={s.quickRow}>{(["Menu","Tables & QR","Restaurant"] as Tab[]).map(t=><Pressable key={t} onPress={()=>setTab(t)} style={s.quick}><Text style={s.quickText}>{t}</Text><Text style={s.quickArrow}>›</Text></Pressable>)}</View></>;
+  const renderOrders=()=> <><Section title="Toutes les commandes"/><Text style={s.sub}>{orders.length} commande(s) chargée(s) · actualisation en direct</Text>{orders.length?orders.map(o=><OrderCard key={o.id} order={o} onStatus={updateStatus}/>):<Empty title="Pas encore de commande" body="Dès qu'un client commande depuis un QR code, tu la verras ici."/>}</>;
+  const renderMenu=()=> <><Section title="Mon menu"/><Text style={s.sub}>{products.length} article(s) · {categories.length} catégorie(s)</Text>{products.length?products.map(p=><View key={p.id} style={s.itemCard}><View style={{flex:1}}><Text style={s.itemTitle}>{p.name}</Text>{!!p.description&&<Text style={s.itemDesc}>{p.description}</Text>}<Text style={s.price}>{money(p.price_xof)}</Text></View><Pressable onPress={()=>toggleProduct(p)}><Pill color={p.is_available?C.green:C.red}>{p.is_available?"Disponible":"Indisponible"}</Pill></Pressable></View>):<Empty title="Menu vide" body="Ajoute tes plats et boissons depuis l'espace de gestion web pour les retrouver ici."/>}<Text style={s.hint}>La gestion complète des catégories et des articles sera ajoutée dans une prochaine étape.</Text></>;
+  const renderTables=()=> <><Section title="Tables & QR codes"/><View style={s.panel}><Text style={s.panelTitle}>Ajouter une table</Text><Field label="Nom ou numéro" value={newTableName} onChangeText={setNewTableName} placeholder="Ex. Table 01"/><Field label="Nombre de places" value={newCapacity} onChangeText={setNewCapacity} keyboardType="number-pad"/><Btn title="Ajouter la table" onPress={addTable} disabled={!newTableName.trim()}/></View>{tables.length?tables.map(t=><View key={t.id} style={s.qrCard}><View style={{flex:1}}><Text style={s.itemTitle}>{t.table_name}</Text><Text style={s.itemDesc}>{t.capacity? t.capacity+" places":"Capacité non définie"}</Text><Pill color={t.is_active?C.green:C.red}>{t.is_active?"Active":"Désactivée"}</Pill></View><View style={s.qrBox}><QRCode value={WEB_URL+"/?qr="+t.qr_token} size={92}/><Text style={s.qrCaption}>QR CLIENT</Text></View></View>):<Empty title="Aucune table créée" body="Ajoute tes tables pour générer leurs QR codes."/>}<Text style={s.hint}>Le QR code ouvre directement le menu client dans le navigateur, sans installer d'application.</Text></>;
+  const renderRestaurant=()=> <><Section title="Mon restaurant"/><View style={s.panel}><Field label="Nom" value={restaurantName||restaurant.name} onChangeText={setRestaurantName}/><Field label="Adresse" value={restaurantAddress||restaurant.address||""} onChangeText={setRestaurantAddress} placeholder="Adresse du restaurant"/><Field label="Téléphone" value={restaurantPhone||restaurant.phone||""} onChangeText={setRestaurantPhone} placeholder="Téléphone" keyboardType="phone-pad"/><Btn title="Enregistrer les modifications" onPress={updateRestaurant}/></View><View style={s.panel}><Text style={s.panelTitle}>Compte utilisateur</Text><Text style={s.itemDesc}>{profileName||session.user.email}</Text><Text style={s.itemDesc}>{session.user.email}</Text><Btn title="Se déconnecter" secondary onPress={logout}/></View><Text style={s.hint}>QRESTO · Simplifiez. Commandez. Savourez.</Text></>;
+
+  return <SafeAreaView style={s.safe}><ExpoStatusBar style="light"/><StatusBar barStyle="light-content" backgroundColor={C.navy}/><View style={s.top}><Brand/><Pressable onPress={loadWorkspace} style={s.refresh}><Text style={s.refreshText}>{refreshing?"…":"↻"}</Text></Pressable></View><ScrollView contentContainerStyle={s.main} key={tab}>{tab==="Accueil"?renderHome():tab==="Commandes"?renderOrders():tab==="Menu"?renderMenu():tab==="Tables & QR"?renderTables():renderRestaurant()}</ScrollView><View style={s.nav}>{(["Accueil","Commandes","Menu","Tables & QR","Restaurant"] as Tab[]).map((t,i)=><Pressable key={t} onPress={()=>setTab(t)} style={[s.navItem,tab===t&&s.navActive]}><Text style={[s.navIcon,tab===t&&{color:C.blue}]}>{["⌂","≡","▤","▦","⚙"][i]}</Text><Text numberOfLines={1} style={[s.navText,tab===t&&{color:C.blue,fontWeight:"900"}]}>{t}</Text></Pressable>)}</View></SafeAreaView>;
 }
-const s = StyleSheet.create({
-  safe:{flex:1,backgroundColor:C.cream}, header:{backgroundColor:C.navy,paddingHorizontal:22,paddingVertical:22,flexDirection:"row",alignItems:"center",gap:12},
-  logo:{width:46,height:46,borderRadius:14,backgroundColor:C.gold,alignItems:"center",justifyContent:"center"},logoText:{fontSize:28,fontWeight:"900",color:C.navy},
-  brand:{fontSize:21,fontWeight:"900",letterSpacing:2,color:C.white},tagline:{fontSize:8,fontWeight:"700",letterSpacing:1.2,color:C.gold,marginTop:3},
-  content:{padding:22,paddingBottom:40},eyebrow:{color:C.blue,fontSize:10,fontWeight:"900",letterSpacing:1.8,marginTop:10},
-  title:{fontSize:30,lineHeight:36,fontWeight:"900",color:C.ink,marginTop:12},body:{fontSize:14,lineHeight:22,color:C.muted,marginTop:10},
-  grid:{gap:12,marginTop:24},card:{backgroundColor:C.white,borderRadius:18,padding:18,borderWidth:1,borderColor:"#E9E7E1"},
-  number:{fontSize:11,color:C.gold,fontWeight:"900"},cardTitle:{fontSize:17,fontWeight:"800",color:C.ink,marginTop:8},cardBody:{fontSize:13,color:C.muted,marginTop:5},
-  notice:{backgroundColor:"#EAF0FF",padding:16,borderRadius:16,marginTop:20},noticeTitle:{fontSize:15,fontWeight:"800",color:C.navy},
-  center:{flex:1,alignItems:"center",justifyContent:"center",gap:12},muted:{color:C.muted},footer:{fontSize:9,color:C.muted,textAlign:"center",letterSpacing:1.2,marginTop:28}
+
+function Brand(){return <View style={s.brandRow}><View style={s.logo}><Text style={s.logoText}>Q</Text></View><View><Text style={s.brand}>QRESTO</Text><Text style={s.tagline}>SIMPLIFIEZ. COMMANDEZ. SAVOUREZ.</Text></View></View>;}
+function Stat({label,value}:{label:string;value:string}){return <View style={s.stat}><Text style={s.statLabel}>{label}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={s.statValue}>{value}</Text></View>;}
+function Section({title,action,onAction}:{title:string;action?:string;onAction?:()=>void}){return <View style={s.section}><Text style={s.sectionTitle}>{title}</Text>{action&&<Pressable onPress={onAction}><Text style={s.link}>{action} ›</Text></Pressable>}</View>;}
+function Empty({title,body}:{title:string;body:string}){return <View style={s.empty}><Text style={s.emptyTitle}>{title}</Text><Text style={s.itemDesc}>{body}</Text></View>;}
+function OrderCard({order,onStatus}:{order:Order;onStatus:(id:string,status:string)=>void}){const next=order.status==="awaiting_payment"?"accepted":order.status==="paid"?"accepted":order.status==="accepted"?"preparing":order.status==="preparing"?"ready":order.status==="ready"?"completed":null;return <View style={s.order}><View style={s.orderTop}><Text style={s.orderNo}>Commande #{order.order_number}</Text><Pill color={statusColor(order.status)}>{statusLabel(order.status)}</Pill></View><Text style={s.itemTitle}>{order.customer_name||"Client"}</Text><Text style={s.itemDesc}>{new Date(order.created_at).toLocaleString("fr-FR",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</Text>{!!order.customer_note&&<Text style={s.note}>Note : {order.customer_note}</Text>}<View style={s.orderBottom}><Text style={s.price}>{money(order.total_xof)}</Text>{next&&<Pressable onPress={()=>onStatus(order.id,next)} style={s.smallBtn}><Text style={s.smallBtnText}>{next==="accepted"?"Accepter":next==="preparing"?"Préparer":next==="ready"?"Marquer prête":"Terminer"}</Text></Pressable>}</View></View>;}
+const s=StyleSheet.create({
+ safe:{flex:1,backgroundColor:C.cream},center:{flex:1,alignItems:"center",justifyContent:"center",gap:12},header:{backgroundColor:C.navy,padding:22},top:{backgroundColor:C.navy,paddingHorizontal:18,paddingVertical:13,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},brandRow:{flexDirection:"row",alignItems:"center",gap:11},logo:{width:42,height:42,borderRadius:13,backgroundColor:C.gold,alignItems:"center",justifyContent:"center"},logoText:{fontSize:27,fontWeight:"900",color:C.navy},brand:{fontSize:20,fontWeight:"900",letterSpacing:2,color:C.white},tagline:{fontSize:7,fontWeight:"800",letterSpacing:1,color:C.gold,marginTop:3},refresh:{width:38,height:38,borderRadius:12,backgroundColor:"#FFFFFF18",alignItems:"center",justifyContent:"center"},refreshText:{fontSize:23,color:C.white},main:{padding:18,paddingBottom:30},welcome:{marginTop:8,marginBottom:18},eyebrow:{fontSize:10,fontWeight:"900",letterSpacing:1.6,color:C.blue},heading:{fontSize:27,lineHeight:33,fontWeight:"900",color:C.ink,marginTop:8},sub:{fontSize:13,lineHeight:20,color:C.muted,marginTop:7},stats:{flexDirection:"row",gap:8,marginBottom:25},stat:{flex:1,minWidth:0,backgroundColor:C.white,borderRadius:15,padding:12,borderWidth:1,borderColor:C.line},statLabel:{fontSize:10,color:C.muted,fontWeight:"700"},statValue:{fontSize:17,color:C.ink,fontWeight:"900",marginTop:8},section:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginTop:16,marginBottom:12},sectionTitle:{fontSize:18,fontWeight:"900",color:C.ink},link:{fontSize:12,color:C.blue,fontWeight:"800"},order:{backgroundColor:C.white,borderRadius:16,padding:15,marginBottom:10,borderWidth:1,borderColor:C.line},orderTop:{flexDirection:"row",justifyContent:"space-between",alignItems:"center",marginBottom:10},orderNo:{fontSize:12,fontWeight:"900",color:C.navy},itemTitle:{fontSize:15,fontWeight:"800",color:C.ink},itemDesc:{fontSize:12,color:C.muted,marginTop:5,lineHeight:18},pill:{alignSelf:"flex-start",borderRadius:30,paddingHorizontal:9,paddingVertical:5,marginTop:7},pillText:{fontSize:10,fontWeight:"900"},orderBottom:{flexDirection:"row",alignItems:"center",justifyContent:"space-between",marginTop:13},price:{fontSize:14,fontWeight:"900",color:C.navy,marginTop:7},smallBtn:{backgroundColor:C.blue,paddingHorizontal:13,paddingVertical:9,borderRadius:10},smallBtnText:{fontSize:11,color:C.white,fontWeight:"900"},note:{fontSize:12,color:C.muted,marginTop:8,fontStyle:"italic"},quickRow:{gap:8},quick:{backgroundColor:C.white,padding:15,borderRadius:13,flexDirection:"row",justifyContent:"space-between",borderWidth:1,borderColor:C.line},quickText:{fontWeight:"800",color:C.ink},quickArrow:{fontSize:18,color:C.blue},empty:{padding:20,backgroundColor:C.white,borderRadius:15,borderWidth:1,borderColor:C.line,marginBottom:12},emptyTitle:{fontSize:14,fontWeight:"900",color:C.ink,marginBottom:5},itemCard:{backgroundColor:C.white,borderRadius:15,padding:15,marginBottom:9,borderWidth:1,borderColor:C.line,flexDirection:"row",alignItems:"center",gap:10},panel:{backgroundColor:C.white,padding:16,borderRadius:16,borderWidth:1,borderColor:C.line,marginBottom:14},panelTitle:{fontSize:16,fontWeight:"900",color:C.ink,marginBottom:12},qrCard:{backgroundColor:C.white,padding:14,borderRadius:16,borderWidth:1,borderColor:C.line,marginBottom:10,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},qrBox:{backgroundColor:C.white,padding:8,borderRadius:10,alignItems:"center"},qrCaption:{fontSize:8,fontWeight:"900",color:C.muted,marginTop:5,letterSpacing:1},hint:{fontSize:11,color:C.muted,lineHeight:17,marginTop:8,marginBottom:12},nav:{flexDirection:"row",backgroundColor:C.white,borderTopWidth:1,borderColor:C.line,paddingTop:8,paddingBottom:Platform.OS==="ios"?18:8},navItem:{flex:1,alignItems:"center",justifyContent:"center",paddingHorizontal:2,paddingVertical:4},navActive:{},navIcon:{fontSize:18,color:C.muted},navText:{fontSize:9,color:C.muted,marginTop:3},form:{padding:22,paddingTop:30},label:{fontSize:12,fontWeight:"800",color:C.ink,marginBottom:7},input:{backgroundColor:C.white,borderWidth:1,borderColor:C.line,borderRadius:12,paddingHorizontal:14,paddingVertical:13,fontSize:14,color:C.ink},btn:{backgroundColor:C.blue,padding:15,borderRadius:13,alignItems:"center",marginTop:7},btnSecondary:{backgroundColor:"#EEF1F6",marginTop:10},btnText:{fontSize:14,fontWeight:"900",color:C.white},feedback:{color:C.red,fontSize:12,lineHeight:18,marginTop:12},small:{fontSize:10,color:C.muted,textAlign:"center",lineHeight:16,marginTop:15},noteText:{fontSize:12,color:C.muted}
 });
