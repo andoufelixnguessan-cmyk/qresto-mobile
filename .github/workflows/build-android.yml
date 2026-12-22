@@ -1,0 +1,35 @@
+name: Build QRESTO Android APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup Expo and EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install dependencies
+        run: npm install
+      - name: Link or create EAS project
+        run: eas init --force --non-interactive
+      - name: Configure Supabase preview variables
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL"
+          test -n "$SUPABASE_PUBLISHABLE_KEY"
+          eas env:set --name EXPO_PUBLIC_SUPABASE_URL --value "$SUPABASE_URL" --environment preview --visibility plaintext --non-interactive
+          eas env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "$SUPABASE_PUBLISHABLE_KEY" --environment preview --visibility plaintext --non-interactive
+      - name: Build Android APK
+        run: eas build --platform android --profile preview --non-interactive --wait
