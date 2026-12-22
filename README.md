@@ -57,3 +57,7 @@ Les deux valeurs Supabase sont des paramètres publics utilisés dans l'applicat
 
 ## État
 Le code est enregistré dans GitHub. La compilation Android (APK) n'a pas encore été lancée : il faut d'abord lier le projet à un compte Expo/EAS et y configurer les deux variables Supabase publiques, puis tester l'APK sur un appareil Android réel.
+
+## Build Android
+
+Every update pushed to `main` triggers the preview APK workflow. The Android package uses the QRESTO launcher icon and branded splash assets generated from the SVG masters during dependency installation.
