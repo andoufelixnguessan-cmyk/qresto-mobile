@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "QRESTO",
+    "slug": "qresto-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "scheme": "qresto",
+    "android": { "package": "com.qresto.mobile" },
+    "ios": { "bundleIdentifier": "com.qresto.mobile" }
+  }
+}
