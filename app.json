@@ -6,18 +6,23 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "qresto",
+    "icon": "./assets/qresto-icon.png",
     "android": {
       "package": "com.qresto.mobile",
       "adaptiveIcon": {
+        "foregroundImage": "./assets/qresto-icon.png",
         "backgroundColor": "#101C32"
       }
     },
     "ios": {
-      "bundleIdentifier": "com.qresto.mobile"
+      "bundleIdentifier": "com.qresto.mobile",
+      "icon": "./assets/qresto-icon.png"
     },
     "splash": {
-      "backgroundColor": "#101C32",
-      "resizeMode": "contain"
+      "image": "./assets/qresto-splash.png",
+      "imageWidth": 260,
+      "resizeMode": "contain",
+      "backgroundColor": "#101C32"
     }
   }
 }
