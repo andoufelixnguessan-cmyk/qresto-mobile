@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import { StatusBar as ExpoStatusBar } from "expo-status-bar";
 import QRCode from "react-native-qrcode-svg";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { supabase } from "./lib/supabase";
 
 const C = { navy:"#101C32", blue:"#2463A6", gold:"#D5AC62", cream:"#F7F4ED", ink:"#172235", muted:"#748094", white:"#FFFFFF", line:"#E9E5DC", green:"#16845B", red:"#C54848" };
@@ -208,7 +209,7 @@ export default function App() {
   return <SafeAreaView style={s.safe}><ExpoStatusBar style="light"/><StatusBar barStyle="light-content" backgroundColor={C.navy}/><View style={s.top}><Brand/><Pressable onPress={loadWorkspace} style={s.refresh}><Text style={s.refreshText}>{refreshing?"…":"↻"}</Text></Pressable></View><ScrollView contentContainerStyle={s.main} key={tab}>{tab==="Accueil"?renderHome():tab==="Commandes"?renderOrders():tab==="Menu"?renderMenu():tab==="Tables & QR"?renderTables():renderRestaurant()}</ScrollView><View style={s.nav}>{(["Accueil","Commandes","Menu","Tables & QR","Restaurant"] as Tab[]).map((t,i)=><Pressable key={t} onPress={()=>setTab(t)} style={[s.navItem,tab===t&&s.navActive]}><Text style={[s.navIcon,tab===t&&{color:C.blue}]}>{["⌂","≡","▤","▦","⚙"][i]}</Text><Text numberOfLines={1} style={[s.navText,tab===t&&{color:C.blue,fontWeight:"900"}]}>{t}</Text></Pressable>)}</View></SafeAreaView>;
 }
 
-function Brand(){return <View style={s.brandRow}><View style={s.logo}><Text style={s.logoText}>Q</Text></View><View><Text style={s.brand}>QRESTO</Text><Text style={s.tagline}>SIMPLIFIEZ. COMMANDEZ. SAVOUREZ.</Text></View></View>;}
+function Brand(){return <View style={s.brandRow}><View style={s.logo}><Svg width={34} height={34} viewBox="0 0 48 48"><Rect x="2" y="2" width="44" height="44" rx="14" fill="#D5AC62"/><Path d="M24 9.5a12.5 12.5 0 1 0 8.7 21.5L39 37" fill="none" stroke="#101C32" strokeWidth="4.4" strokeLinecap="round"/><Path d="M24 17v14M17 24h14" stroke="#101C32" strokeWidth="2.2" strokeLinecap="round" opacity=".85"/><Circle cx="35.5" cy="12.5" r="3" fill="#FFFFFF"/></Svg></View><View><Text style={s.brand}>QRESTO</Text><Text style={s.tagline}>SIMPLIFIEZ. COMMANDEZ. SAVOUREZ.</Text></View></View>;}
 function Stat({label,value}:{label:string;value:string}){return <View style={s.stat}><Text style={s.statLabel}>{label}</Text><Text numberOfLines={1} adjustsFontSizeToFit style={s.statValue}>{value}</Text></View>;}
 function Section({title,action,onAction}:{title:string;action?:string;onAction?:()=>void}){return <View style={s.section}><Text style={s.sectionTitle}>{title}</Text>{action&&<Pressable onPress={onAction}><Text style={s.link}>{action} ›</Text></Pressable>}</View>;}
 function Empty({title,body}:{title:string;body:string}){return <View style={s.empty}><Text style={s.emptyTitle}>{title}</Text><Text style={s.itemDesc}>{body}</Text></View>;}
