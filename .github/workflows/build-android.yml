@@ -1,4 +1,4 @@
-name: Build QRESTO Android APK (Gradle)
+name: Build QRESTO Android APK (Release)
 
 on:
   workflow_dispatch:
@@ -44,24 +44,24 @@ jobs:
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: npx expo prebuild --platform android --clean --non-interactive
 
-      - name: Build signed debug APK with Gradle
+      - name: Build standalone release APK with Gradle
         env:
           EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+          ./gradlew --no-daemon :app:assembleRelease
 
       - name: Verify APK exists and is not empty
         run: |
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          test -s android/app/build/outputs/apk/release/app-release.apk
           ls -lh android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload QRESTO APK
         uses: actions/upload-artifact@v4
         with:
-          name: QRESTO-Android-APK-Gradle
+          name: QRESTO-Android-APK-Release
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
