@@ -1,4 +1,4 @@
-name: Build QRESTO Android APK
+name: Build QRESTO Android APK (Gradle)
 
 on:
   workflow_dispatch:
@@ -6,33 +6,62 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   android-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
+
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Setup Expo and EAS
-        uses: expo/expo-github-action@v8
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
         with:
-          eas-version: latest
-          token: ${{ secrets.EXPO_TOKEN }}
-      - name: Install dependencies
+          distribution: temurin
+          java-version: 17
+
+      - name: Install JavaScript dependencies
         run: npm install
-      - name: Link or create EAS project
-        run: eas init --force --non-interactive
-      - name: Configure Supabase preview variables
+
+      - name: Check required Supabase build variables
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          test -n "$SUPABASE_URL"
-          test -n "$SUPABASE_PUBLISHABLE_KEY"
-          eas env:set --name EXPO_PUBLIC_SUPABASE_URL --value "$SUPABASE_URL" --environment preview --visibility plaintext --non-interactive
-          eas env:set --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "$SUPABASE_PUBLISHABLE_KEY" --environment preview --visibility plaintext --non-interactive
-      - name: Build Android APK
-        run: eas build --platform android --profile preview --non-interactive --wait
+          test -n "$EXPO_PUBLIC_SUPABASE_URL" || (echo "Missing GitHub secret SUPABASE_URL" && exit 1)
+          test -n "$EXPO_PUBLIC_SUPABASE_ANON_KEY" || (echo "Missing GitHub secret SUPABASE_PUBLISHABLE_KEY" && exit 1)
+
+      - name: Generate native Android project
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: npx expo prebuild --platform android --clean --non-interactive
+
+      - name: Build signed debug APK with Gradle
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Verify APK exists and is not empty
+        run: |
+          test -s android/app/build/outputs/apk/debug/app-debug.apk
+          ls -lh android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload QRESTO APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QRESTO-Android-APK-Gradle
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
