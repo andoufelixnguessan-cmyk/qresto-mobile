@@ -23,3 +23,5 @@ jobs:
         run: npm run typecheck
       - name: Expo configuration check
         run: npx expo config --type public
+      - name: Expo Doctor
+        run: npx expo-doctor
