@@ -10,7 +10,6 @@
     "android": {
       "package": "com.qresto.mobile",
       "versionCode": 2,
-      "minSdkVersion": 24,
       "adaptiveIcon": {
         "foregroundImage": "./assets/qresto-icon.png",
         "backgroundColor": "#101C32"
