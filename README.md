@@ -8,7 +8,7 @@ Application mobile du restaurateur QRESTO (Expo / React Native).
 - Tableau de bord : commandes actives, chiffre du jour et nombre d'articles.
 - Liste des commandes avec mise à jour de statut.
 - Actualisation des commandes via Supabase Realtime.
-- Consultation du menu et activation/désactivation d'un article.
+- Gestion du menu : création de catégories et d'articles, modification, suppression et disponibilité.
 - Création des tables et génération de QR codes clients.
 - Modification des informations du restaurant.
 - Navigation par rubriques séparées.
@@ -43,4 +43,4 @@ npx eas-cli build --platform android --profile preview
 Le projet utilise le backend Supabase QRESTO existant. Les tables et politiques RLS existantes sont conservées. Aucun changement de schéma n'est requis pour les fonctions déjà intégrées.
 
 ## État
-Le code de l'application est en cours de réalisation. Les fonctionnalités doivent encore être testées sur un appareil Android réel avant toute diffusion.
+Le code de l'application est en cours de réalisation. Les fonctionnalités doivent encore être compilées et testées sur un appareil Android réel avant toute diffusion. La configuration du projet EAS et les identifiants Expo restent à finaliser.
