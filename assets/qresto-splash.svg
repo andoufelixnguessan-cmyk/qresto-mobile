@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<rect width="1024" height="1024" fill="#101C32"/>
+<rect x="260" y="185" width="504" height="504" rx="150" fill="#D5AC62"/>
+<circle cx="500" cy="425" r="145" fill="none" stroke="#101C32" stroke-width="48"/>
+<path d="M602 527 690 615" fill="none" stroke="#101C32" stroke-width="48" stroke-linecap="round"/>
+<path d="M500 350v150M425 425h150" stroke="#101C32" stroke-width="22" stroke-linecap="round"/>
+<circle cx="655" cy="320" r="25" fill="#FFFFFF"/>
+<text x="512" y="805" text-anchor="middle" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="82" font-weight="700" letter-spacing="10">QRESTO</text>
+<text x="512" y="865" text-anchor="middle" fill="#D5AC62" font-family="Arial,sans-serif" font-size="24" font-weight="600" letter-spacing="3">SIMPLIFIEZ. COMMANDEZ. SAVOUREZ.</text>
+</svg>
