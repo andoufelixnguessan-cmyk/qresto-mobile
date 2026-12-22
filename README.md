@@ -7,6 +7,7 @@ Application mobile du restaurateur QRESTO (Expo / React Native).
 - Création du premier restaurant et rattachement du compte comme propriétaire.
 - Tableau de bord : commandes actives, chiffre du jour et nombre d'articles.
 - Liste des commandes avec mise à jour de statut.
+- Consultation du détail d'une commande : articles, quantités, prix unitaires, notes et total.
 - Actualisation des commandes via Supabase Realtime.
 - Gestion du menu : création de catégories et d'articles, modification, suppression et disponibilité.
 - Création des tables et génération de QR codes clients.
@@ -34,6 +35,8 @@ npx expo start
 ## Construction cloud Android
 Le fichier `eas.json` contient un profil `preview` pour générer un APK de test et un profil `production` pour un Android App Bundle (AAB).
 
+Avant la première compilation, connecter le projet avec `npx eas-cli login`, puis `npx eas-cli build:configure` (le projet EAS reçoit alors son identifiant). Définir également les variables `EXPO_PUBLIC_SUPABASE_URL` et `EXPO_PUBLIC_SUPABASE_ANON_KEY` dans l'environnement EAS utilisé pour la compilation.
+
 Après connexion à un compte Expo :
 ```bash
 npx eas-cli build --platform android --profile preview
@@ -43,4 +46,4 @@ npx eas-cli build --platform android --profile preview
 Le projet utilise le backend Supabase QRESTO existant. Les tables et politiques RLS existantes sont conservées. Aucun changement de schéma n'est requis pour les fonctions déjà intégrées.
 
 ## État
-Le code de l'application est en cours de réalisation. Les fonctionnalités doivent encore être compilées et testées sur un appareil Android réel avant toute diffusion. La configuration du projet EAS et les identifiants Expo restent à finaliser.
+Le code est enregistré dans GitHub. La compilation Android (APK) n'a pas encore été lancée : il faut d'abord lier le projet à un compte Expo/EAS et y configurer les deux variables Supabase publiques, puis tester l'APK sur un appareil Android réel.
