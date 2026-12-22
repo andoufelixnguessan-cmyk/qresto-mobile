@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 
 type Plan = { id:string; name:string; monthly_price_xof:number; annual_price_xof:number; description:string|null; is_active:boolean; features:string[] };
@@ -31,7 +32,7 @@ export default function Home(){
     return ()=>subscription.unsubscribe();
   },[]);
 
-  async function signIn(e:React.FormEvent){
+  async function signIn(e:FormEvent){
     e.preventDefault(); if(!supabase)return; setBusy(true);setError("");
     const {error}=await supabase.auth.signInWithPassword({email,password});
     if(error)setError("Connexion impossible : vérifie ton adresse et ton mot de passe.");
@@ -71,7 +72,7 @@ export default function Home(){
     else {
       if(status==="confirmed"&&payment.restaurant_id){
         const sub=subscriptions.find(x=>x.restaurant_id===payment.restaurant_id);
-        if(sub) await supabase.from("subscriptions").update({status:"active",amount_xof:payment.amount_xof,current_period_starts_at:new Date().toISOString(),current_period_ends_at:new Date(Date.now()+30*86400000).toISOString(),updated_at:new Date().toISOString()}).eq("id",sub.id);
+        if(sub) await supabase.from("subscriptions").update({status:"active",amount_xof:payment.amount_xof,current_period_starts_at:new Date().toISOString(),current_period_ends_at:new Date(Date.now()+(sub?.billing_cycle==="annual"?365:30)*86400000).toISOString(),updated_at:new Date().toISOString()}).eq("id",sub.id);
       }
       setNotice(status==="confirmed"?"Paiement confirmé.":"Paiement rejeté.");
     }
