@@ -45,5 +45,15 @@ npx eas-cli build --platform android --profile preview
 ## Backend
 Le projet utilise le backend Supabase QRESTO existant. Les tables et politiques RLS existantes sont conservées. Aucun changement de schéma n'est requis pour les fonctions déjà intégrées.
 
+## Lancer la compilation APK sans ordinateur
+
+Le dépôt contient le workflow GitHub Actions `Build QRESTO Android APK`. Pour l'utiliser depuis un téléphone :
+1. Créer un compte Expo sur https://expo.dev/ et générer un jeton dans https://expo.dev/settings/access-tokens.
+2. Dans GitHub, ouvrir `Settings > Secrets and variables > Actions > New repository secret` et ajouter `EXPO_TOKEN` (jeton Expo), `SUPABASE_URL` (URL du projet QRESTO) et `SUPABASE_PUBLISHABLE_KEY` (clé publishable Supabase).
+3. Ouvrir l'onglet `Actions`, sélectionner `Build QRESTO Android APK`, puis `Run workflow`.
+4. La compilation crée un APK via EAS. Le lien de téléchargement apparaît dans les détails du build Expo.
+
+Les deux valeurs Supabase sont des paramètres publics utilisés dans l'application cliente ; ne jamais mettre une clé `service_role` dans ces secrets.
+
 ## État
 Le code est enregistré dans GitHub. La compilation Android (APK) n'a pas encore été lancée : il faut d'abord lier le projet à un compte Expo/EAS et y configurer les deux variables Supabase publiques, puis tester l'APK sur un appareil Android réel.
