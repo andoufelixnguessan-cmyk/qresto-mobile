@@ -25,7 +25,7 @@ export default function Home(){
 
   useEffect(()=>{
     const url=process.env.NEXT_PUBLIC_SUPABASE_URL, key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    if(!url||!key){setError("Variables Supabase manquantes dans la configuration Vercel.");setLoading(false);return;}
+    if(!url||!key){setError("Variables Supabase manquantes dans les secrets GitHub Actions.");setLoading(false);return;}
     const client=createClient(url,key); setSupabase(client);
     client.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false);});
     const {data:{subscription}}=client.auth.onAuthStateChange((_event,next)=>setSession(next));
