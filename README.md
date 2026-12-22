@@ -1,16 +1,46 @@
 # QRESTO Mobile
 
-Application mobile restaurateur QRESTO (Expo / React Native).
+Application mobile du restaurateur QRESTO (Expo / React Native).
 
-## Architecture
-- Application restaurateur Android/iOS.
-- Commande client via QR dans le navigateur (aucune installation client).
-- Backend Supabase existant de QRESTO.
+## Fonctionnalités actuellement intégrées
+- Connexion et création de compte avec Supabase Auth.
+- Création du premier restaurant et rattachement du compte comme propriétaire.
+- Tableau de bord : commandes actives, chiffre du jour et nombre d'articles.
+- Liste des commandes avec mise à jour de statut.
+- Actualisation des commandes via Supabase Realtime.
+- Consultation du menu et activation/désactivation d'un article.
+- Création des tables et génération de QR codes clients.
+- Modification des informations du restaurant.
+- Navigation par rubriques séparées.
+
+Les clients continuent à commander depuis le navigateur après scan du QR code. Ils n'ont pas besoin d'installer cette application.
 
 ## Configuration
-1. Copier `.env.example` vers `.env`.
-2. Renseigner l'URL Supabase et la clé publishable.
-3. Installer les dépendances avec `npm install`.
-4. Lancer avec `npx expo start`.
+Créer un fichier `.env` à la racine avec les clés publiques du projet Supabase :
 
-Ne jamais ajouter une clé Supabase service_role dans l'application mobile.
+```env
+EXPO_PUBLIC_SUPABASE_URL=https://VOTRE_PROJET.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=VOTRE_CLE_PUBLISHABLE
+```
+
+Ne jamais utiliser la clé `service_role` dans l'application mobile ni la committer dans Git.
+
+## Lancement local
+```bash
+npm install
+npx expo start
+```
+
+## Construction cloud Android
+Le fichier `eas.json` contient un profil `preview` pour générer un APK de test et un profil `production` pour un Android App Bundle (AAB).
+
+Après connexion à un compte Expo :
+```bash
+npx eas-cli build --platform android --profile preview
+```
+
+## Backend
+Le projet utilise le backend Supabase QRESTO existant. Les tables et politiques RLS existantes sont conservées. Aucun changement de schéma n'est requis pour les fonctions déjà intégrées.
+
+## État
+Le code de l'application est en cours de réalisation. Les fonctionnalités doivent encore être testées sur un appareil Android réel avant toute diffusion.
