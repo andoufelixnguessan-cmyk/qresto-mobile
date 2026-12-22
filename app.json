@@ -6,7 +6,18 @@
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "qresto",
-    "android": { "package": "com.qresto.mobile" },
-    "ios": { "bundleIdentifier": "com.qresto.mobile" }
+    "android": {
+      "package": "com.qresto.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#101C32"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.qresto.mobile"
+    },
+    "splash": {
+      "backgroundColor": "#101C32",
+      "resizeMode": "contain"
+    }
   }
 }
