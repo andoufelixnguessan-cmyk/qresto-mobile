@@ -121,7 +121,7 @@ export default function App() {
   const resetProductForm=()=>{setEditingProductId(null);setProductName("");setProductDescription("");setProductPrice("");setProductCategory("");};
   const startEditProduct=(p:Product)=>{setEditingProductId(p.id);setProductName(p.name);setProductDescription(p.description||"");setProductPrice(String(p.price_xof));setProductCategory(p.category_id||"");};
   const saveProduct=async()=>{
-    if(!supabase||!restaurant||!productName.trim()||!/^\\d+$/.test(productPrice)||Number(productPrice)<=0){Alert.alert("Informations manquantes","Renseigne un nom et un prix valide en FCFA.");return;}
+    if(!supabase||!restaurant||!productName.trim()||!/^\d+$/.test(productPrice)||Number(productPrice)<=0){Alert.alert("Informations manquantes","Renseigne un nom et un prix valide en FCFA.");return;}
     const payload={restaurant_id:restaurant.id,name:productName.trim(),description:productDescription.trim()||null,price_xof:Number(productPrice),category_id:productCategory||null};
     const result=editingProductId
       ? await supabase.from("products").update(payload).eq("id",editingProductId).eq("restaurant_id",restaurant.id)
