@@ -20,7 +20,7 @@ function Btn({title,onPress,secondary=false,disabled=false}:{title:string;onPres
 }
 function Pill({children,color=C.blue}:{children:React.ReactNode;color?:string}) { return <View style={[s.pill,{backgroundColor:color+"18"}]}><Text style={[s.pillText,{color}]}>{children}</Text></View>; }
 const money=(n:number)=>new Intl.NumberFormat("fr-FR").format(Number(n||0))+" FCFA";
-const statusLabel=(v:string)=>({awaiting_payment:"À payer",paid:"Payée",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",completed:"Terminée",rejected:"Refusée",cancelled:"Annulée"}[v]||v);
+const statusNames:Record<string,string>={awaiting_payment:"À payer",paid:"Payée",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",completed:"Terminée",rejected:"Refusée",cancelled:"Annulée"};\nconst statusLabel=(v:string)=>statusNames[v]||v;
 const statusColor=(v:string)=>v==="ready"||v==="completed"?"#16845B":v==="rejected"||v==="cancelled"?"#C54848":v==="preparing"?"#B47B20":C.blue;
 
 export default function App() {
@@ -142,7 +142,7 @@ export default function App() {
   };
   const updateRestaurant=async()=>{
     if(!supabase||!restaurant)return;
-    const {error}=await supabase.from("restaurants").update({name:restaurantName.trim()||restaurant.name,address:restaurantAddress.trim()||null,phone:restaurantPhone.trim()||null}).eq("id",restaurant.id);
+    const {error}=await supabase.from("restaurants").update({name:restaurantName.trim()||restaurant.name,address:restaurantAddress.trim()||restaurant.address,phone:restaurantPhone.trim()||restaurant.phone}).eq("id",restaurant.id);
     if(error)Alert.alert("Enregistrement impossible",error.message);else{Alert.alert("Enregistré","Les informations du restaurant ont été mises à jour.");loadWorkspace();}
   };
   const logout=async()=>{await supabase?.auth.signOut();};
