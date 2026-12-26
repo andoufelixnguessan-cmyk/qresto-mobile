@@ -70,14 +70,14 @@ export default function App() {
       setRestaurant(r as Restaurant);
       setRestaurantName(r.name||""); setRestaurantAddress(r.address||""); setRestaurantPhone(r.phone||"");
       const [o,p,t,c,profile]=await Promise.all([
-        supabase.from("orders").select("id,order_number,customer_name,customer_note,status,total_xof,created_at,table_id").eq("restaurant_id",r.id).order("created_at",{ascending:true}).limit(40),
+        supabase.from("orders").select("id,order_number,customer_name,customer_note,status,total_xof,created_at,table_id").eq("restaurant_id",r.id).order("created_at",{ascending:false}).limit(40),
         supabase.from("products").select("id,name,description,image_url,price_xof,is_available,category_id").eq("restaurant_id",r.id).order("sort_order"),
         supabase.from("restaurant_tables").select("id,table_name,capacity,qr_token,is_active").eq("restaurant_id",r.id).order("created_at"),
         supabase.from("categories").select("id,name,sort_order,is_active").eq("restaurant_id",r.id).order("sort_order"),
         supabase.from("profiles").select("full_name").eq("id",session.user.id).maybeSingle()
       ]);
       if(o.error)throw o.error;if(p.error)throw p.error;if(t.error)throw t.error;if(c.error)throw c.error;
-      setOrders((o.data||[]) as Order[]);setProducts((p.data||[]) as Product[]);setTables((t.data||[]) as Table[]);setCategories(c.data||[]);
+      setOrders(((o.data||[]) as Order[]).reverse());setProducts((p.data||[]) as Product[]);setTables((t.data||[]) as Table[]);setCategories(c.data||[]);
       setProfileName(profile.data?.full_name||session.user.email||"");
     }catch(e:any){Alert.alert("Chargement impossible",e.message||"Une erreur est survenue.");}
     finally{setRefreshing(false);}
@@ -139,7 +139,7 @@ export default function App() {
   };
   const saveProduct=async()=>{
     if(!supabase||!restaurant||!productName.trim()||!/^\d+$/.test(productPrice)||Number(productPrice)<=0){Alert.alert("Informations manquantes","Renseigne un nom et un prix valide en FCFA.");return;}
-    let imageUrl=editingProductId?products.find(p=>p.id===editingProductId)?.image_url||null:null;
+    let imageUrl=productImageUri&&editingProductId?products.find(p=>p.id===editingProductId)?.image_url||null:null;
     if(productImageUri&&productImageUri!==imageUrl){
       try{
         const response=await fetch(productImageUri);const blob=await response.blob();
