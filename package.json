@@ -22,7 +22,10 @@
     "react-native-svg": "15.12.1",
     "expo-print": "~15.0.7",
     "expo-sharing": "~14.0.7",
-    "expo-image-picker": "~17.0.8"
+    "expo-image-picker": "~17.0.8",
+    "@expo-google-fonts/dm-sans": "0.4.2",
+    "@expo-google-fonts/cormorant-garamond": "0.4.1",
+    "expo-font": "~14.0.10"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",
