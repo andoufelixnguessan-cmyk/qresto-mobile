@@ -24,6 +24,15 @@
       "imageWidth": 260,
       "resizeMode": "contain",
       "backgroundColor": "#101C32"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Autorisez Q-Resto à accéder à vos photos pour ajouter des images au menu.",
+          "cameraPermission": false
+        }
+      ]
+    ]
   }
 }
