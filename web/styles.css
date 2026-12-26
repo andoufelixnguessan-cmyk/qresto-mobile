@@ -5,3 +5,81 @@
 
 /* Logo Q-Resto original : carré orange et Q blanc */
 .brand-logo{width:58px;height:58px;object-fit:contain;flex:0 0 auto;filter:none}.brand-auth .brand-logo{width:58px;height:58px}.sidebar-brand .brand-logo{width:44px;height:44px}
+
+
+/* Q-RESTO — adaptation fidèle du modèle HTML de référence fourni */
+.brand-logo{width:40px;height:40px;display:block;object-fit:contain;border-radius:11px;flex:0 0 auto}
+.brand-copy b{font-family:"DM Sans",sans-serif;font-size:18px;letter-spacing:-.5px}
+.brand-copy small{letter-spacing:1px}
+.app-shell{display:flex;flex-direction:column;min-height:100vh}
+.sidebar{position:sticky;inset:0 0 auto;width:100%;height:auto;min-height:68px;padding:10px max(20px,calc((100vw - 1280px)/2));display:flex;flex-direction:row;align-items:center;gap:20px;background:#0f172a;box-shadow:0 3px 12px #0f172a20;z-index:20}
+.sidebar-brand{padding:0;flex:0 0 auto}
+.sidebar .brand-copy b{font-family:"DM Sans",sans-serif;font-size:18px;letter-spacing:-.5px;color:#fff}
+.sidebar .brand-copy small{color:#cbd5e1;font-size:8px}
+.sidebar .brand-logo{width:40px;height:40px;border-radius:11px}
+.restaurant-switch,.side-caption{display:none}
+.main-nav{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex:1}
+.nav-link{width:auto;display:flex;flex-direction:row;gap:8px;padding:10px 12px;color:#e2e8f0;border-radius:9px;white-space:nowrap;font-size:12px}
+.nav-link:hover{background:#1e293b;color:#fff}
+.nav-link.active{background:#f97316;color:#fff;box-shadow:none}
+.nav-icon{display:none}
+.nav-count{background:#fff;color:#0f172a}
+.sidebar-bottom{margin:0 0 0 auto;flex:0 0 auto}
+.connection-state{display:none}
+.sidebar-user{padding:0;gap:7px}
+.sidebar-user-copy{display:none}
+.user-avatar{width:31px;height:31px;background:#1e293b;color:#fff;border:1px solid #475569}
+.logout-icon{color:#fff}
+.workspace{margin:0;min-height:calc(100vh - 68px);width:100%}
+.topbar{height:76px;padding:0 max(20px,calc((100vw - 1280px)/2));background:#fff;border-bottom:1px solid #e2e8f0}
+.topbar-title h1{font-family:"DM Sans",sans-serif;font-size:21px;font-weight:800;color:#0f172a}
+.topbar-overline{color:#f97316}
+.workspace-content{max-width:1280px;padding:25px 22px 38px}
+.workspace-footer{padding-left:max(22px,calc((100vw - 1280px)/2));padding-right:max(22px,calc((100vw - 1280px)/2))}
+.button-primary,.small-button.primary{background:#0f172a;border-color:#0f172a;color:#fff}
+.button-gold{background:#f97316;color:#fff}
+.button-soft{background:#f1f5f9;color:#1e293b}
+.welcome-banner{background:#0f172a;border-radius:16px}
+.welcome-banner p{color:#cbd5e1}
+.welcome-emblem{border:0;border-radius:12px;background:#f97316;color:#fff;box-shadow:none;font-family:"DM Sans",sans-serif;font-size:38px}
+.stat-card,.panel,.table-card,.product-card{border-radius:16px;border-color:#e2e8f0;box-shadow:0 1px 3px #0f172a08}
+.stat-value{font-family:"DM Sans",sans-serif;color:#0f172a}
+.stat-card:first-child .stat-value{color:#f97316}
+.stat-icon{background:#fff7ed;color:#f97316}
+.order-symbol{background:#fff7ed;color:#f97316}
+.status-new{background:#ffedd5;color:#c2410c}
+.status-progress{background:#e2e8f0;color:#1e293b}
+.status-done{background:#d1fae5;color:#047857}
+.status-cancel{background:#fee2e2;color:#b91c1c}
+.page-intro h2,.panel-heading h3,.form-panel h3,.table-card h3{font-family:"DM Sans",sans-serif}
+.product-price{color:#f97316}
+.quick-icon{background:#fff7ed;color:#f97316}
+.small-button.primary{color:#fff}
+@media(max-width:900px){
+ .sidebar{gap:12px;padding:9px 14px;flex-wrap:wrap}
+ .main-nav{order:3;flex-basis:100%;justify-content:flex-start;overflow-x:auto;padding-bottom:2px}
+ .nav-link{padding:9px 10px;font-size:11px}
+ .sidebar-bottom{margin-left:auto}
+ .workspace{min-height:calc(100vh - 110px)}
+}
+@media(max-width:600px){
+ .sidebar{position:sticky;top:0;min-height:auto;padding:9px 12px;gap:8px}
+ .sidebar-brand{gap:8px}
+ .sidebar .brand-logo{width:34px;height:34px}
+ .sidebar .brand-copy b{font-size:16px}
+ .sidebar .brand-copy small{font-size:7px}
+ .main-nav{gap:3px}
+ .nav-link{padding:8px 9px;font-size:10px}
+ .topbar{height:64px;padding:0 15px}
+ .topbar-title h1{font-size:17px}
+ .workspace-content{padding:16px 13px 25px}
+ .workspace-footer{padding:12px 13px}
+}
+
+.orders-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.orders-column{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:15px;min-width:0}
+.orders-column h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px;font-size:13px;font-weight:800;color:#0f172a}
+.orders-column h3 span{font-size:10px;padding:4px 8px;border-radius:20px;background:#f1f5f9}
+.orders-column.new{border-color:#fed7aa}.orders-column.new h3{color:#ea580c}.orders-column.accepted h3{color:#0f172a}.orders-column.closed{border-color:#a7f3d0}.orders-column.closed h3{color:#047857}
+.orders-column-list{display:grid;gap:10px}.orders-column .order-card{display:block;padding:12px;background:#f8fafc;border-radius:12px}.orders-column .order-row{display:grid;grid-template-columns:32px minmax(0,1fr);gap:8px}.orders-column .order-side,.orders-column .table-actions{grid-column:2;text-align:left}.orders-column .order-side small{margin-top:5px}
+@media(max-width:900px){.orders-board{grid-template-columns:1fr}}
