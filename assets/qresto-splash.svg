@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><rect width="1024" height="1024" fill="#f8fafc"/><rect x="170" y="170" width="684" height="684" rx="150" fill="#f97316"/><text x="512" y="670" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="520" font-weight="800" fill="#ffffff">Q</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#f8fafc"/>
+  <rect x="332" y="170" width="360" height="360" rx="82" fill="#f97316"/>
+  <text x="512" y="442" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="280" font-weight="800" fill="#ffffff">Q</text>
+  <text x="512" y="680" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="112" font-weight="800" fill="#0f172a">
+    <tspan fill="#f97316">Q</tspan><tspan fill="#0f172a">-Resto</tspan>
+  </text>
+  <text x="512" y="755" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="600" letter-spacing="1.5" fill="#64748b">Simplifiez. Commandez. Savourez.</text>
+</svg>
