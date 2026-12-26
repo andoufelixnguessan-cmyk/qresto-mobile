@@ -1,16 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs><radialGradient id="bg"><stop stop-color="#302416"/><stop offset=".65" stop-color="#100e0b"/><stop offset="1" stop-color="#050505"/></radialGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a6"/><stop offset=".35" stop-color="#f3c54f"/><stop offset=".7" stop-color="#b87916"/><stop offset="1" stop-color="#ffe58b"/></linearGradient><filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter></defs>
-<rect width="1024" height="1024" fill="url(#bg)"/>
-<circle cx="512" cy="512" r="455" fill="#080807" stroke="url(#gold)" stroke-width="22"/>
-<circle cx="512" cy="512" r="425" fill="none" stroke="#a87924" stroke-width="4" opacity=".7"/>
-<g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
-<path d="M440 245 Q405 190 455 132 Q465 120 458 90 M548 245 Q520 186 568 130 Q582 110 570 80" stroke-width="18"/>
-<path d="M300 370 Q330 270 512 250 Q694 270 724 370 L765 408 Q512 465 259 408 Z" fill="url(#gold)" stroke-width="12"/>
-<path d="M345 370 Q380 286 512 280 Q644 286 679 370" stroke="#fff0ae" stroke-width="12"/>
-<path d="M252 410 Q512 470 772 410" stroke-width="25"/>
-</g>
-<text x="512" y="625" text-anchor="middle" font-family="Georgia,serif" font-size="190" font-weight="bold" letter-spacing="-8" fill="url(#gold)" stroke="#6e4811" stroke-width="2">QRESTO</text>
-<g fill="url(#gold)"><path d="M375 688 l18 38 42 5 -31 28 8 42 -37 -21 -37 21 8 -42 -31 -28 42 -5z"/><path d="M512 688 l18 38 42 5 -31 28 8 42 -37 -21 -37 21 8 -42 -31 -28 42 -5z"/><path d="M649 688 l18 38 42 5 -31 28 8 42 -37 -21 -37 21 8 -42 -31 -28 42 -5z"/></g>
-<path d="M300 820 H724" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
-<text x="512" y="875" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="34" fill="#f4eee1">Simplifiez. Commandez. Savourez.</text>
+<rect width="1024" height="1024" rx="220" fill="#0b1424"/>
+<rect x="72" y="72" width="880" height="880" rx="190" fill="none" stroke="#e1bd78" stroke-width="18"/>
+<rect x="94" y="94" width="836" height="836" rx="170" fill="none" stroke="#ffffff" stroke-opacity=".10" stroke-width="5"/>
+<text x="512" y="700" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-size="650" font-weight="800" letter-spacing="-55" fill="#e1bd78">Q</text>
+<path d="M665 650 L820 805" stroke="#e1bd78" stroke-width="58" stroke-linecap="round"/>
 </svg>
