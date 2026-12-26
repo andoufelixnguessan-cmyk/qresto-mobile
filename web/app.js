@@ -80,7 +80,7 @@ async function loadWorkspace() {
   state.restaurant=restaurant;
   const [orders,products,tables,categories]=await Promise.all([
     supabase.from("orders").select("id,order_number,customer_name,customer_note,status,total_xof,created_at,table_id").eq("restaurant_id",restaurant.id).order("created_at",{ascending:false}).limit(100),
-    supabase.from("products").select("id,name,description,price_xof,is_available,category_id").eq("restaurant_id",restaurant.id).order("sort_order"),
+    supabase.from("products").select("id,name,description,image_url,price_xof,is_available,category_id").eq("restaurant_id",restaurant.id).order("sort_order"),
     supabase.from("restaurant_tables").select("id,table_name,capacity,qr_token,is_active").eq("restaurant_id",restaurant.id).order("created_at"),
     supabase.from("categories").select("id,name,sort_order,is_active").eq("restaurant_id",restaurant.id).order("sort_order")
   ]);
@@ -150,11 +150,11 @@ function nextStatusButton(order){
 }
 function renderMenu(){
   const categories=state.categories.map(c=>'<span class="category-chip">'+esc(c.name)+'</span>').join("")||'<span class="stat-note">Aucune catégorie créée.</span>';
-  const cards=state.products.map(p=>'<article class="product-card"><div class="product-thumb">▤</div><div class="product-info"><h4>'+esc(p.name)+'</h4><p>'+esc(p.description||"Aucune description")+'</p><span class="product-price">'+money(p.price_xof)+'</span><div><span class="status-pill '+(p.is_available?"status-done":"status-cancel")+'">'+(p.is_available?"Disponible":"Indisponible")+'</span></div><div class="product-actions"><button class="small-button" data-action="edit-product" data-id="'+esc(p.id)+'">Modifier</button><button class="small-button" data-action="toggle-product" data-id="'+esc(p.id)+'">'+(p.is_available?"Masquer":"Activer")+'</button><button class="small-button danger" data-action="delete-product" data-id="'+esc(p.id)+'">Supprimer</button></div></div></article>').join("");
+  const cards=state.products.map(p=>'<article class="product-card"><div class="product-thumb">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.name)+'">':"▤")+'</div><div class="product-info"><h4>'+esc(p.name)+'</h4><p>'+esc(p.description||"Aucune description")+'</p><span class="product-price">'+money(p.price_xof)+'</span><div><span class="status-pill '+(p.is_available?"status-done":"status-cancel")+'">'+(p.is_available?"Disponible":"Indisponible")+'</span></div><div class="product-actions"><button class="small-button" data-action="edit-product" data-id="'+esc(p.id)+'">Modifier</button><button class="small-button" data-action="toggle-product" data-id="'+esc(p.id)+'">'+(p.is_available?"Masquer":"Activer")+'</button><button class="small-button danger" data-action="delete-product" data-id="'+esc(p.id)+'">Supprimer</button></div></div></article>').join("");
   const p=state.editingProduct||{name:"",description:"",price_xof:"",category_id:""};
   return pageIntro("Menu digital","Créez et gérez les plats, boissons et catégories visibles par vos clients.","VOTRE CARTE")+
   '<div class="menu-layout"><div><div class="panel"><div class="panel-heading"><div><h3>Vos articles · '+state.products.length+'</h3><p>Les articles indisponibles restent dans votre espace, mais ne sont plus proposés.</p></div></div><div class="product-grid">'+(cards||empty("Votre menu est vide","Ajoutez votre premier article à l'aide du formulaire."))+'</div></div></div>'+
-  '<div><div class="panel form-panel"><h3>'+(state.editingProduct?"Modifier l’article":"Ajouter un article")+'</h3><form id="product-form" class="form-stack"><label class="field">Nom de l’article<input name="name" required maxlength="100" value="'+esc(p.name)+'" placeholder="Ex. Poulet braisé"></label><label class="field">Description<textarea name="description" placeholder="Décrivez votre article">'+esc(p.description||"")+'</textarea></label><label class="field">Prix en FCFA<input name="price" type="number" min="1" step="1" required value="'+esc(p.price_xof||"")+'" placeholder="Ex. 3500"></label><label class="field">Catégorie<select name="category"><option value="">Sans catégorie</option>'+state.categories.map(c=>'<option value="'+esc(c.id)+'" '+(p.category_id===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><button class="button button-primary button-wide" type="submit">'+(state.editingProduct?"Enregistrer les changements":"Ajouter au menu")+'</button>'+(state.editingProduct?'<button class="button button-soft button-wide" type="button" data-action="cancel-edit">Annuler</button>':"")+'</form></div>'+
+  '<div><div class="panel form-panel"><h3>'+(state.editingProduct?"Modifier l’article":"Ajouter un article")+'</h3><form id="product-form" class="form-stack"><label class="field">Nom de l’article<input name="name" required maxlength="100" value="'+esc(p.name)+'" placeholder="Ex. Poulet braisé"></label><label class="field">Description<textarea name="description" placeholder="Décrivez votre article">'+esc(p.description||"")+'</textarea></label><label class="field">Photo de l’article<input name="image" type="file" accept="image/*"></label>'+(p.image_url?'<div class="current-image"><img src="'+esc(p.image_url)+'" alt="Photo actuelle"><span>Photo actuelle</span></div>':"")+'<label class="field">Prix en FCFA<input name="price" type="number" min="1" step="1" required value="'+esc(p.price_xof||"")+'" placeholder="Ex. 3500"></label><label class="field">Catégorie<select name="category"><option value="">Sans catégorie</option>'+state.categories.map(c=>'<option value="'+esc(c.id)+'" '+(p.category_id===c.id?"selected":"")+'>'+esc(c.name)+'</option>').join("")+'</select></label><button class="button button-primary button-wide" type="submit">'+(state.editingProduct?"Enregistrer les changements":"Ajouter au menu")+'</button>'+(state.editingProduct?'<button class="button button-soft button-wide" type="button" data-action="cancel-edit">Annuler</button>':"")+'</form></div>'+
   '<div class="panel form-panel"><h3>Catégories</h3><div>'+categories+'</div><form id="category-form" class="form-stack" style="margin-top:12px"><label class="field">Nouvelle catégorie<input name="name" required placeholder="Ex. Boissons"></label><button class="button button-soft button-wide" type="submit">Créer la catégorie</button></form></div></div></div>';
 }
 function renderTables(){
@@ -219,7 +219,18 @@ async function handleWorkspaceSubmit(event){
   if(form.id==="product-form"){
     const name=String(data.get("name")||"").trim(),price=Number(data.get("price"));
     if(!name||!Number.isInteger(price)||price<=0){toast("Renseignez un nom et un prix valide en FCFA.","error");return;}
-    const payload={restaurant_id:state.restaurant.id,name,description:String(data.get("description")||"").trim()||null,price_xof:price,category_id:String(data.get("category")||"")||null};
+    const imageFile=data.get("image");
+    let imageUrl=state.editingProduct?.image_url||null;
+    if(imageFile instanceof File&&imageFile.size){
+      if(!imageFile.type.startsWith("image/")){toast("Choisissez un fichier image.","error");return;}
+      if(imageFile.size>5*1024*1024){toast("La photo ne doit pas dépasser 5 Mo.","error");return;}
+      const extension=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+      const path=state.restaurant.id+"/products/"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))+"."+extension;
+      const uploaded=await supabase.storage.from("qresto-assets").upload(path,imageFile,{cacheControl:"3600",upsert:false,contentType:imageFile.type});
+      if(uploaded.error){toast("Photo non envoyée : "+uploaded.error.message,"error");return;}
+      imageUrl=supabase.storage.from("qresto-assets").getPublicUrl(path).data.publicUrl;
+    }
+    const payload={restaurant_id:state.restaurant.id,name,description:String(data.get("description")||"").trim()||null,image_url:imageUrl,price_xof:price,category_id:String(data.get("category")||"")||null};
     const result=state.editingProduct
       ?await supabase.from("products").update(payload).eq("id",state.editingProduct.id).eq("restaurant_id",state.restaurant.id)
       :await supabase.from("products").insert(payload);
