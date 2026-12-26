@@ -19,7 +19,7 @@
     <section class="auth-card">
       <a class="brand brand-auth" href="#" aria-label="QRESTO accueil">
         <span class="brand-symbol"><span>Q</span></span>
-        <span class="brand-copy"><b>QRESTO</b><small>ESPACE RESTAURATEUR</small></span>
+        <span class="brand-copy"><b>Q-Resto</b><small>ESPACE RESTAURATEUR</small></span>
       </a>
       <div class="auth-kicker">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div>
       <h1 id="auth-title">Ravi de vous revoir.</h1>
@@ -27,7 +27,8 @@
       <form id="auth-form" class="form-stack">
         <label id="fullname-wrap" class="field hidden">Nom complet<input id="auth-fullname" autocomplete="name" placeholder="Votre nom"></label>
         <label class="field">Adresse e-mail<input id="auth-email" type="email" autocomplete="email" required placeholder="nom@exemple.com"></label>
-        <label class="field">Mot de passe<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Au moins 6 caractères"></label>
+        <label class="field">Mot de passe<span class="password-control"><input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Au moins 6 caractères"><button class="password-toggle" type="button" data-toggle-password="auth-password" aria-label="Afficher le mot de passe" aria-pressed="false">Afficher</button></span></label>
+        <label id="confirm-password-wrap" class="field hidden">Confirmer le mot de passe<span class="password-control"><input id="auth-confirm-password" type="password" autocomplete="new-password" minlength="6" placeholder="Saisissez à nouveau le mot de passe"><button class="password-toggle" type="button" data-toggle-password="auth-confirm-password" aria-label="Afficher la confirmation du mot de passe" aria-pressed="false">Afficher</button></span></label>
         <button id="auth-submit" class="button button-primary button-wide" type="submit">Se connecter</button>
       </form>
       <p id="auth-message" class="form-message" aria-live="polite"></p>
