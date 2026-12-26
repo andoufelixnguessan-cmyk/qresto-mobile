@@ -56,7 +56,7 @@ jobs:
           QRESTO_SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           mkdir -p admin/out/restaurant
-          node -e 'const fs=require("fs"); const config={supabaseUrl:process.env.QRESTO_SUPABASE_URL||"",supabaseKey:process.env.QRESTO_SUPABASE_KEY||"",clientMenuUrl:"https://qresto-app-filiaxroymen10-7966.vercel.app"}; fs.writeFileSync("admin/out/restaurant/config.js","window.QRESTO_CONFIG = "+JSON.stringify(config)+";\\n");'
+          node -e 'const fs=require("fs"); const config={supabaseUrl:process.env.QRESTO_SUPABASE_URL||"",supabaseKey:process.env.QRESTO_SUPABASE_KEY||"",clientMenuUrl:"https://qresto-app-filiaxroymen10-7966.vercel.app"}; fs.writeFileSync("admin/out/restaurant/config.js","window.QRESTO_CONFIG = "+JSON.stringify(config)+";");'
           cp web/index.html web/styles.css web/app.js admin/out/restaurant/
 
       - name: Upload GitHub Pages artifact
