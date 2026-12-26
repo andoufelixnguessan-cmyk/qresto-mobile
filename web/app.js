@@ -136,11 +136,15 @@ function renderDashboard(){
 function statCard(label,value,icon,note){return '<article class="stat-card"><div class="stat-top"><span>'+esc(label)+'</span><span class="stat-icon">'+icon+'</span></div><strong class="stat-value">'+esc(value)+'</strong><span class="stat-note">'+esc(note)+'</span></article>';}
 function quickCard(view,icon,title,description){return '<button class="quick-card" data-action="goto" data-view="'+view+'"><span class="quick-icon">'+icon+'</span><span><b>'+title+'</b><small>'+description+'</small></span></button>';}
 function renderOrders(){
-  const orders=state.orderFilter==="new"?newOrders():state.orderFilter==="accepted"?acceptedOrders():closedOrders();
-  const tabs=[["new","Nouvelles",newOrders().length],["accepted","Acceptées",acceptedOrders().length],["closed","Terminées",closedOrders().length]];
-  return pageIntro("Suivi des commandes","Retrouvez chaque commande selon son avancement. Les nouvelles commandes se synchronisent automatiquement.")+
-  '<div class="toolbar"><div class="tabs">'+tabs.map(([key,label,count])=>'<button class="tab-button '+(state.orderFilter===key?"active":"")+'" data-action="order-filter" data-filter="'+key+'">'+label+' · '+count+'</button>').join("")+'</div><span class="live-indicator"><i></i> Actualisation en direct</span></div>'+
-  '<div class="panel"><div class="order-list">'+(orders.length?orders.map(o=>'<div class="order-row"><div class="order-symbol">#'+esc(o.order_number)+'</div><div class="order-main"><b>'+esc(o.customer_name||"Client")+'</b><small>'+esc(dateTime(o.created_at))+' · '+esc(orderContext(o))+' · <span class="status-pill '+statusClass(o.status)+'">'+esc(statusLabel(o.status))+'</span></small></div><div class="order-side"><b>'+money(o.total_xof)+'</b><small><button class="link-button" data-action="order-details" data-id="'+esc(o.id)+'">Détails</button></small></div><div class="table-actions">'+nextStatusButton(o)+'</div></div>').join(""):empty("Aucune commande dans cette catégorie","Les commandes apparaîtront ici dès qu'un client aura passé commande."))+'</div></div>';
+  const groups=[
+    ["new","Commandes reçues",newOrders(),"status-new"],
+    ["accepted","En préparation",acceptedOrders(),"status-progress"],
+    ["closed","Commandes terminées",closedOrders(),"status-done"]
+  ];
+  const cards=(items)=>items.length?items.map(o=>'<article class="order-card order-row"><div class="order-symbol">#'+esc(o.order_number)+'</div><div class="order-main"><b>'+esc(o.customer_name||"Client")+' · '+esc(orderContext(o))+'</b><small>'+esc(dateTime(o.created_at))+' · <span class="status-pill '+statusClass(o.status)+'">'+esc(statusLabel(o.status))+'</span></small></div><div class="order-side"><b>'+money(o.total_xof)+'</b><small><button class="link-button" data-action="order-details" data-id="'+esc(o.id)+'">Détails</button></small></div><div class="table-actions">'+nextStatusButton(o)+'</div></article>').join(""):empty("Aucune commande","Les commandes de cette catégorie apparaîtront ici.");
+  return pageIntro("Suivi des commandes","Visualisez les commandes reçues, en préparation et terminées, comme sur le modèle Q-Resto.")+
+    '<div class="toolbar"><span class="live-indicator"><i></i> Actualisation en direct</span></div>'+
+    '<div class="orders-board">'+groups.map(([key,title,items])=>'<section class="orders-column '+key+'"><h3>'+title+' <span>'+items.length+'</span></h3><div class="orders-column-list">'+cards(items)+'</div></section>').join("")+'</div>';
 }
 function nextStatusButton(order){
   const next={awaiting_payment:"accepted",paid:"accepted",accepted:"preparing",preparing:"ready",ready:"completed"}[order.status];
