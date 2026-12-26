@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "QRESTO",
+    "name": "Q-Resto",
     "slug": "qresto-mobile",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "qresto",
     "icon": "./assets/qresto-icon.png",
     "android": {
       "package": "com.qresto.mobile",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/qresto-icon.png",
-        "backgroundColor": "#101C32"
+        "backgroundColor": "#100d08"
       }
     },
     "ios": {
@@ -23,7 +23,7 @@
       "image": "./assets/qresto-splash.png",
       "imageWidth": 260,
       "resizeMode": "contain",
-      "backgroundColor": "#101C32"
+      "backgroundColor": "#100d08"
     },
     "plugins": [
       [
