@@ -316,6 +316,7 @@ function bindEvents(){
     $("#auth-confirm-password").required=signup;
     $("#auth-confirm-password").value="";
     $("#auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
+    $("#auth-submit").classList.toggle("auth-login-button",!signup);
     $("#auth-switch").textContent=signup?"Déjà inscrit ? Se connecter":"Pas encore de compte ? Créer un compte";
     setMessage("");
   });
