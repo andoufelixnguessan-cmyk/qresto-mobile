@@ -190,17 +190,17 @@ export default function App() {
       });
       const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
       *{box-sizing:border-box}body{margin:0;background:#171512;color:#F3EEE3;font-family:Arial,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-      .page{min-height:100vh;padding:42px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+      .page{min-height:100vh;padding:42px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center}.page:before{content:"";position:fixed;inset:18px;border:1px solid rgba(201,164,92,.45);border-radius:18px;pointer-events:none}
       .brand{font-size:15px;letter-spacing:6px;color:#C9A45C;font-weight:800;margin-bottom:10px}
       .tag{font-size:10px;letter-spacing:2px;color:#B4AA98;margin-bottom:44px}
       .card{background:#211D18;border:2px solid #C9A45C;border-radius:26px;padding:34px 28px;width:100%;max-width:480px}
       h1{font-size:28px;margin:0 0 10px;color:#F3DFAE}p{color:#B4AA98;font-size:14px;margin:0 0 26px}
       img{width:250px;height:250px;background:#fff;padding:12px;border-radius:14px}
-      .scan{font-size:12px;letter-spacing:2px;color:#E8D4A1;font-weight:bold;margin-top:25px}
+      .restaurant-label{font-size:10px;letter-spacing:3px;color:#C9A45C;font-weight:800;margin-bottom:10px}.scan{font-size:12px;letter-spacing:2px;color:#E8D4A1;font-weight:bold;margin-top:25px}
       .foot{font-size:11px;color:#B4AA98;margin-top:35px}
       @media print{body{background:#171512;color:#F3EEE3}.page{min-height:auto}.card{background:#211D18;border-color:#C9A45C}h1{color:#F3DFAE}p,.foot{color:#B4AA98}}
       </style></head><body><main class="page"><div class="brand">Q-Resto</div><div class="tag">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div>
-      <section class="card"><h1>${restaurant?.name||"Restaurant"}</h1><p>${table.table_name}</p><img src="data:image/png;base64,${dataUrl}" /><div class="scan">SCANNER POUR COMMANDER</div></section>
+      <section class="card"><div class="restaurant-label">RESTAURANT</div><h1>${restaurant?.name||"Restaurant"}</h1><p>${table.table_name}</p><img src="data:image/png;base64,${dataUrl}" /><div class="scan">SCANNER POUR COMMANDER</div></section>
       <div class="foot">Scannez ce QR code avec l’appareil photo de votre téléphone.</div></main></body></html>`;
       const file=await Print.printToFileAsync({html,base64:false});
       const canShare=await Sharing.isAvailableAsync();
