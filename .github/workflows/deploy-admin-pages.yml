@@ -1,12 +1,6 @@
 name: Deploy QRESTO Web and Super Admin to GitHub Pages
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "admin/**"
-      - "web/**"
-      - ".github/workflows/deploy-admin-pages.yml"
   workflow_dispatch:
 
 permissions:
