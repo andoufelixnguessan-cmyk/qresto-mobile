@@ -2,14 +2,14 @@
   "expo": {
     "name": "Q-Resto",
     "slug": "qresto-mobile",
-    "version": "1.0.6",
+    "version": "1.0.7",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "scheme": "qresto",
     "icon": "./assets/qresto-icon.png",
     "android": {
       "package": "com.qresto.mobile",
-      "versionCode": 7,
+      "versionCode": 8,
       "adaptiveIcon": {
         "foregroundImage": "./assets/qresto-icon.png",
         "backgroundColor": "#f8fafc"
@@ -32,7 +32,25 @@
           "photosPermission": "Autorisez Q-Resto à accéder à vos photos pour ajouter des images au menu.",
           "cameraPermission": false
         }
+      ],
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "node_modules/@expo-google-fonts/dm-sans/400Regular/DMSans_400Regular.ttf",
+            "node_modules/@expo-google-fonts/dm-sans/500Medium/DMSans_500Medium.ttf",
+            "node_modules/@expo-google-fonts/dm-sans/600SemiBold/DMSans_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/dm-sans/700Bold/DMSans_700Bold.ttf",
+            "node_modules/@expo-google-fonts/cormorant-garamond/500Medium/CormorantGaramond_500Medium.ttf",
+            "node_modules/@expo-google-fonts/cormorant-garamond/600SemiBold/CormorantGaramond_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/cormorant-garamond/700Bold/CormorantGaramond_700Bold.ttf"
+          ]
+        }
       ]
-    ]
+    ],
+    "androidStatusBar": {
+      "hidden": true,
+      "barStyle": "light-content"
+    }
   }
 }
