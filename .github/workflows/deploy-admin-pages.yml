@@ -1,10 +1,11 @@
-name: Deploy QRESTO Super Admin to GitHub Pages
+name: Deploy QRESTO Web and Super Admin to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
       - "admin/**"
+      - "web/**"
       - ".github/workflows/deploy-admin-pages.yml"
   workflow_dispatch:
 
@@ -36,13 +37,22 @@ jobs:
         working-directory: admin
         run: npm install
 
-      - name: Build static admin
+      - name: Build static Super Admin
         working-directory: admin
         env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
           GITHUB_ACTIONS: "true"
         run: npm run build
+
+      - name: Add QRESTO restaurant web app
+        env:
+          QRESTO_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || secrets.SUPABASE_URL }}
+          QRESTO_SUPABASE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          mkdir -p admin/out/restaurant
+          node -e 'const fs=require("fs"); const config={supabaseUrl:process.env.QRESTO_SUPABASE_URL||"",supabaseKey:process.env.QRESTO_SUPABASE_KEY||"",clientMenuUrl:"https://qresto-app-filiaxroymen10-7966.vercel.app"}; fs.writeFileSync("admin/out/restaurant/config.js","window.QRESTO_CONFIG = "+JSON.stringify(config)+";\\n");'
+          cp web/index.html web/styles.css web/app.js admin/out/restaurant/
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3
