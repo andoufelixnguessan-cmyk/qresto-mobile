@@ -267,10 +267,10 @@ async function deleteTable(id){
 }
 async function printQr(id){
   const table=state.tables.find(t=>t.id===id);if(!table)return;
+  const popup=window.open("","_blank","width=700,height=850");
+  if(!popup){toast("Autorisez les fenêtres pop-up pour imprimer le QR code.","error");return;}
   try{
     const qr=await QRCode.toDataURL(CLIENT_MENU_URL+"?qr="+encodeURIComponent(table.qr_token),{width:420,margin:2,errorCorrectionLevel:"H"});
-    const popup=window.open("","_blank","width=700,height=850");
-    if(!popup){toast("Autorisez les fenêtres pop-up pour imprimer le QR code.","error");return;}
     popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>QR code '+esc(table.table_name)+'</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#fff;font-family:Arial,sans-serif}.page{min-height:100vh;display:grid;place-items:center;padding:30px}.card{width:min(480px,100%);padding:38px 25px;text-align:center;border:2px solid #e1bd78;border-radius:25px;background:#192b42}.brand{font-size:15px;letter-spacing:6px;color:#e1bd78;font-weight:800;margin-bottom:8px}.tag{font-size:9px;letter-spacing:2px;color:#b4c1d1;margin-bottom:34px}h1{font-size:28px;margin:0 0 9px}p{font-size:14px;color:#c1cbd4;margin:0 0 25px}.qr{width:260px;height:260px;background:#fff;padding:12px;border-radius:13px}.scan{font-size:11px;letter-spacing:2px;color:#e1bd78;font-weight:bold;margin-top:22px}.foot{font-size:10px;color:#aebdca;margin-top:27px}@media print{body{background:#fff;color:#101c32}.card{background:#fff;border-color:#d5ac62}h1{color:#101c32}p,.foot{color:#526174}}</style></head><body><main class="page"><section class="card"><div class="brand">QRESTO</div><div class="tag">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div><h1>'+esc(state.restaurant.name)+'</h1><p>'+esc(table.table_name)+'</p><img class="qr" src="'+qr+'" alt="QR code"><div class="scan">SCANNER POUR COMMANDER</div><div class="foot">Scannez ce QR code avec l’appareil photo de votre téléphone.</div></section></main><script>window.onload=()=>window.print()<\/script></body></html>');
     popup.document.close();
   }catch(error){toast("Impossible de générer le QR code.","error");}
