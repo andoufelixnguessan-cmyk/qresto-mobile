@@ -190,6 +190,10 @@ async function signInOrUp(event){
   event.preventDefault();if(!supabase)return;
   const email=$("#auth-email").value.trim(),password=$("#auth-password").value;
   const signup=!$("#fullname-wrap").classList.contains("hidden");
+  if(signup){
+    const confirmation=$("#auth-confirm-password").value;
+    if(password!==confirmation){setMessage("Les deux mots de passe ne correspondent pas.");$("#auth-confirm-password").focus();return;}
+  }
   $("#auth-submit").disabled=true;setMessage("");
   const result=signup
     ?await supabase.auth.signUp({email,password,options:{data:{full_name:$("#auth-fullname").value.trim()}}})
@@ -285,18 +289,31 @@ async function printQr(id){
   if(!popup){toast("Autorisez les fenêtres pop-up pour imprimer le QR code.","error");return;}
   try{
     const qr=await QRCode.toDataURL(CLIENT_MENU_URL+"?qr="+encodeURIComponent(table.qr_token),{width:420,margin:2,errorCorrectionLevel:"H"});
-    popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>QR code '+esc(table.table_name)+'</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#fff;font-family:Arial,sans-serif}.page{min-height:100vh;display:grid;place-items:center;padding:30px}.card{width:min(480px,100%);padding:38px 25px;text-align:center;border:2px solid #e1bd78;border-radius:25px;background:#192b42}.brand{font-size:15px;letter-spacing:6px;color:#e1bd78;font-weight:800;margin-bottom:8px}.tag{font-size:9px;letter-spacing:2px;color:#b4c1d1;margin-bottom:34px}h1{font-size:28px;margin:0 0 9px}p{font-size:14px;color:#c1cbd4;margin:0 0 25px}.qr{width:260px;height:260px;background:#fff;padding:12px;border-radius:13px}.scan{font-size:11px;letter-spacing:2px;color:#e1bd78;font-weight:bold;margin-top:22px}.foot{font-size:10px;color:#aebdca;margin-top:27px}@media print{body{background:#fff;color:#101c32}.card{background:#fff;border-color:#d5ac62}h1{color:#101c32}p,.foot{color:#526174}}</style></head><body><main class="page"><section class="card"><div class="brand">QRESTO</div><div class="tag">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div><h1>'+esc(state.restaurant.name)+'</h1><p>'+esc(table.table_name)+'</p><img class="qr" src="'+qr+'" alt="QR code"><div class="scan">SCANNER POUR COMMANDER</div><div class="foot">Scannez ce QR code avec l’appareil photo de votre téléphone.</div></section></main><script>window.onload=()=>window.print()<\/script></body></html>');
+    popup.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>QR code '+esc(table.table_name)+'</title><style>*{box-sizing:border-box}body{margin:0;background:#0b1424;color:#fff;font-family:Arial,sans-serif}.page{min-height:100vh;display:grid;place-items:center;padding:30px}.card{width:min(480px,100%);padding:38px 25px;text-align:center;border:2px solid #e1bd78;border-radius:25px;background:#192b42}.brand{font-size:15px;letter-spacing:6px;color:#e1bd78;font-weight:800;margin-bottom:8px}.tag{font-size:9px;letter-spacing:2px;color:#b4c1d1;margin-bottom:34px}h1{font-size:28px;margin:0 0 9px}p{font-size:14px;color:#c1cbd4;margin:0 0 25px}.qr{width:260px;height:260px;background:#fff;padding:12px;border-radius:13px}.scan{font-size:11px;letter-spacing:2px;color:#e1bd78;font-weight:bold;margin-top:22px}.foot{font-size:10px;color:#aebdca;margin-top:27px}@media print{body{background:#fff;color:#101c32}.card{background:#fff;border-color:#d5ac62}h1{color:#101c32}p,.foot{color:#526174}}</style></head><body><main class="page"><section class="card"><div class="brand">Q-Resto</div><div class="tag">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div><h1>'+esc(state.restaurant.name)+'</h1><p>'+esc(table.table_name)+'</p><img class="qr" src="'+qr+'" alt="QR code"><div class="scan">SCANNER POUR COMMANDER</div><div class="foot">Scannez ce QR code avec l’appareil photo de votre téléphone.</div></section></main><script>window.onload=()=>window.print()<\/script></body></html>');
     popup.document.close();
   }catch(error){toast("Impossible de générer le QR code.","error");}
 }
 function cleanupAndLogout(){cleanupRealtime();supabase.auth.signOut();}
 function bindEvents(){
   $("#auth-form").addEventListener("submit",signInOrUp);
+  $("#auth-form").addEventListener("click",event=>{
+    const button=event.target.closest("[data-toggle-password]");
+    if(!button)return;
+    const input=$("#"+button.dataset.togglePassword);
+    const visible=input.type==="password";
+    input.type=visible?"text":"password";
+    button.textContent=visible?"Masquer":"Afficher";
+    button.setAttribute("aria-label",visible?"Masquer le mot de passe":"Afficher le mot de passe");
+    button.setAttribute("aria-pressed",String(visible));
+  });
   $("#auth-switch").addEventListener("click",()=>{
     const signup=$("#fullname-wrap").classList.toggle("hidden")===false;
     $("#auth-title").textContent=signup?"Créez votre espace QRESTO.":"Ravi de vous revoir.";
     $("#auth-description").textContent=signup?"Quelques informations suffisent pour commencer.":"Connectez-vous pour retrouver votre restaurant, vos commandes et votre menu digital.";
     $("#auth-password").autocomplete=signup?"new-password":"current-password";
+    $("#confirm-password-wrap").classList.toggle("hidden",!signup);
+    $("#auth-confirm-password").required=signup;
+    $("#auth-confirm-password").value="";
     $("#auth-submit").textContent=signup?"Créer mon compte":"Se connecter";
     $("#auth-switch").textContent=signup?"Déjà inscrit ? Se connecter":"Pas encore de compte ? Créer un compte";
     setMessage("");
