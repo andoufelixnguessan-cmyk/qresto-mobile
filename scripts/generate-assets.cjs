@@ -9,6 +9,7 @@ async function main() {
   const jobs = [
     ["qresto-icon.svg", "qresto-icon.png", 1024],
     ["qresto-splash.svg", "qresto-splash.png", 1024],
+    ["qresto-logo.svg", "qresto-logo.png", 1024],
   ];
   for (const [source, target, size] of jobs) {
     const input = path.join(assets, source);
