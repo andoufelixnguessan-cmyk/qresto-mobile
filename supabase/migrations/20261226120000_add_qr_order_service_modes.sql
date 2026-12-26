@@ -40,7 +40,7 @@ DECLARE
   v_product record;
   v_qty integer;
 BEGIN
-  IF p_service_type NOT IN ('dine_in','takeaway','delivery') THEN
+  IF p_service_type IS NULL OR p_service_type NOT IN ('dine_in','takeaway','delivery') THEN
     RAISE EXCEPTION 'Mode de commande invalide';
   END IF;
 
