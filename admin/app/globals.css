@@ -31,3 +31,7 @@ body{background:#f8fafc;color:#0f172a}
 .text-btn{color:#ea580c}
 .toggle input{accent-color:#f97316}
 @media(max-width:700px){.nav.active{box-shadow:inset 0 -2px 0 #f97316}}
+
+
+/* Gestion des comptes QRESTO */
+.account-user{display:flex;align-items:center;gap:10px;min-width:190px}.account-user b,.account-user small{display:block}.account-user b{font-size:12px;color:#0f172a}.account-user small{font-size:10px;color:#64748b;margin-top:3px}.account-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:#fff1e8;color:#c2410c;font-weight:800}.danger-button{border:1px solid #fecaca;background:#fff;color:#b91c1c;border-radius:8px;padding:8px 11px;font-size:11px;font-weight:700;white-space:nowrap}.danger-button:hover{background:#fef2f2}.danger-button:disabled{opacity:.55;cursor:wait}
