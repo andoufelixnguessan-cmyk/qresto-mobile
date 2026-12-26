@@ -46,13 +46,14 @@ export default function Home(){
     const {data:admin,error:adminError}=await supabase.from("platform_admins").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
     if(adminError||!admin?.is_active){setAllowed(false);setError("Ce compte n’a pas encore été autorisé comme administrateur QRESTO.");setBusy(false);return;}
     setAllowed(true);setAdminRole(admin.role);
-    const [p,r,s,pay,accountResult]=await Promise.all([
+    const [p,r,s,pay]=await Promise.all([
       supabase.from("subscription_plans").select("*").order("sort_order"),
       supabase.from("restaurants").select("id,name,phone,address,created_at,is_active").order("created_at",{ascending:false}),
       supabase.from("subscriptions").select("*").order("created_at",{ascending:false}),
-      supabase.from("payments").select("*").order("created_at",{ascending:false}).limit(100),
-      supabase.functions.invoke("qresto-admin-accounts",{body:{action:"list"}})
+      supabase.from("payments").select("*").order("created_at",{ascending:false}).limit(100)
     ]);
+    let accountResult:{data:any;error:any}={data:{users:[]},error:null};
+    if(admin.role==="super_admin")accountResult=await supabase.functions.invoke("qresto-admin-accounts",{body:{action:"list"}});
     if(p.error||r.error||s.error||pay.error||accountResult.error){setError("Certaines données n’ont pas pu être chargées. Vérifie les droits d’accès.");}
     setPlans(p.data||[]);setRestaurants(r.data||[]);setSubscriptions(s.data||[]);setPayments(pay.data||[]);setAccounts((accountResult.data?.users||[]) as Account[]);
     setBusy(false);
