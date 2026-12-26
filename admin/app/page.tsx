@@ -19,7 +19,7 @@ export default function Home(){
   const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
   const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false);
   const [error,setError]=useState(""); const [notice,setNotice]=useState("");
-  const [allowed,setAllowed]=useState(false); const [section,setSection]=useState("Vue générale");
+  const [allowed,setAllowed]=useState(false); const [adminRole,setAdminRole]=useState(""); const [section,setSection]=useState("Vue générale");
   const [plans,setPlans]=useState<Plan[]>([]); const [restaurants,setRestaurants]=useState<Restaurant[]>([]);
   const [subscriptions,setSubscriptions]=useState<Subscription[]>([]); const [payments,setPayments]=useState<Payment[]>([]);
   const [accounts,setAccounts]=useState<Account[]>([]); const [deletingAccount,setDeletingAccount]=useState<string|null>(null);
@@ -45,7 +45,7 @@ export default function Home(){
     setBusy(true);setError("");
     const {data:admin,error:adminError}=await supabase.from("platform_admins").select("role,is_active").eq("user_id",session.user.id).maybeSingle();
     if(adminError||!admin?.is_active){setAllowed(false);setError("Ce compte n’a pas encore été autorisé comme administrateur QRESTO.");setBusy(false);return;}
-    setAllowed(true);
+    setAllowed(true);setAdminRole(admin.role);
     const [p,r,s,pay,accountResult]=await Promise.all([
       supabase.from("subscription_plans").select("*").order("sort_order"),
       supabase.from("restaurants").select("id,name,phone,address,created_at,is_active").order("created_at",{ascending:false}),
@@ -84,8 +84,8 @@ export default function Home(){
   async function deleteAccount(account:Account){
     if(!supabase||account.is_admin)return;
     const restaurantCount=account.restaurant_names.length;
-    const warning="Supprimer définitivement le compte "+(account.email||account.full_name||"sélectionné")+" ?\\n\\n"+
-      "Cette action supprimera aussi "+restaurantCount+" établissement(s) associé(s), leurs menus, tables, photos et commandes.\\n\\n"+
+    const warning="Supprimer définitivement le compte "+(account.email||account.full_name||"sélectionné")+" ?\n\n"+
+      "Cette action supprimera aussi "+restaurantCount+" établissement(s) associé(s), leurs menus, tables, photos et commandes.\n\n"+
       "Les paiements et factures seront conservés dans l’historique comptable. Cette suppression est irréversible.";
     if(!window.confirm(warning))return;
     setDeletingAccount(account.id);setError("");setNotice("");
@@ -108,7 +108,7 @@ export default function Home(){
   const filteredRestaurants=restaurants.filter(r=>(r.name+" "+(r.phone||"")).toLowerCase().includes(search.toLowerCase()));
   const filteredAccounts=accounts.filter(a=>(a.email+" "+a.full_name+" "+a.restaurant_names.join(" ")).toLowerCase().includes(accountSearch.toLowerCase()));
   const restaurantName=(id:string|null)=>restaurants.find(r=>r.id===id)?.name||"Établissement";
-  const nav=["Vue générale","Restaurants","Comptes","Abonnements","Paiements","Tarifs"];
+  const nav=["Vue générale","Restaurants",...(adminRole==="super_admin"?["Comptes"]:[]),"Abonnements","Paiements","Tarifs"];
   if(loading)return <main className="center"><div className="loader"/><p>Ouverture de QRESTO Super Admin…</p></main>;
   if(!session)return <main className="login-wrap"><div className="login-card"><div className="brand"><span className="brand-mark">Q</span><div><b>QRESTO</b><small>SUPER ADMIN</small></div></div><p className="eyebrow">ESPACE DE CONTRÔLE</p><h1>Bienvenue.</h1><p className="muted">Connecte-toi pour piloter la plateforme QRESTO.</p><form onSubmit={signIn}><label>Adresse e-mail</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required placeholder="admin@qresto.ci"/><label>Mot de passe</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} required placeholder="••••••••"/><button className="primary" disabled={busy}>{busy?"Connexion…":"Se connecter"}</button></form>{error&&<p className="error">{error}</p>}<p className="tiny">Accès réservé aux administrateurs autorisés.</p></div></main>;
   if(!allowed)return <main className="center"><div className="restricted"><div className="brand-mark">Q</div><h1>Accès non autorisé</h1><p>{error||"Ce compte ne possède pas les droits Super Admin."}</p><button className="outline" onClick={logout}>Se déconnecter</button></div></main>;
