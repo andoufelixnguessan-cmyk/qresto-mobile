@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1424">
+  <meta name="description" content="QRESTO — Espace de gestion de votre restaurant.">
+  <title>QRESTO — Espace restaurateur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./config.js"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card">
+      <a class="brand brand-auth" href="#" aria-label="QRESTO accueil">
+        <span class="brand-symbol"><span>Q</span></span>
+        <span class="brand-copy"><b>QRESTO</b><small>ESPACE RESTAURATEUR</small></span>
+      </a>
+      <div class="auth-kicker">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div>
+      <h1 id="auth-title">Ravi de vous revoir.</h1>
+      <p id="auth-description">Connectez-vous pour retrouver votre restaurant, vos commandes et votre menu digital.</p>
+      <form id="auth-form" class="form-stack">
+        <label id="fullname-wrap" class="field hidden">Nom complet<input id="auth-fullname" autocomplete="name" placeholder="Votre nom"></label>
+        <label class="field">Adresse e-mail<input id="auth-email" type="email" autocomplete="email" required placeholder="nom@exemple.com"></label>
+        <label class="field">Mot de passe<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required placeholder="Au moins 6 caractères"></label>
+        <button id="auth-submit" class="button button-primary button-wide" type="submit">Se connecter</button>
+      </form>
+      <p id="auth-message" class="form-message" aria-live="polite"></p>
+      <button id="auth-switch" class="text-button" type="button">Pas encore de compte ? Créer un compte</button>
+      <div class="auth-foot">Un espace professionnel, simple et élégant.</div>
+    </section>
+    <div class="auth-aside">
+      <div class="aside-orbit orbit-one"></div><div class="aside-orbit orbit-two"></div>
+      <div class="aside-content"><span class="aside-label">VOTRE RESTAURANT, EN UN SEUL ESPACE</span><h2>Le service avance.<br><em>Vous gardez le contrôle.</em></h2><p>Commandes en direct, menu digital et QR codes de vos tables : tout est réuni dans QRESTO.</p><div class="aside-signature">QRESTO <span>—</span> Simplifiez. Commandez. Savourez.</div></div>
+    </div>
+  </main>
+
+  <main id="setup-screen" class="setup-screen hidden">
+    <section class="setup-card">
+      <a class="brand" href="#"><span class="brand-symbol"><span>Q</span></span><span class="brand-copy"><b>QRESTO</b><small>ESPACE RESTAURATEUR</small></span></a>
+      <span class="section-eyebrow">PREMIÈRE CONFIGURATION</span>
+      <h1>Présentons votre restaurant.</h1>
+      <p>Renseignez ces informations pour créer votre espace de gestion.</p>
+      <form id="restaurant-create-form" class="form-stack">
+        <label class="field">Nom du restaurant<input id="setup-name" required placeholder="Ex. Restaurant Ajiatemi"></label>
+        <label class="field">Adresse<input id="setup-address" placeholder="Commune, quartier…"></label>
+        <label class="field">Téléphone<input id="setup-phone" type="tel" placeholder="+225 …"></label>
+        <button class="button button-primary button-wide" type="submit">Créer mon espace</button>
+      </form>
+      <button id="setup-logout" class="text-button" type="button">Se déconnecter</button>
+    </section>
+  </main>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <a class="brand sidebar-brand" href="#"><span class="brand-symbol"><span>Q</span></span><span class="brand-copy"><b>QRESTO</b><small>ESPACE RESTAURATEUR</small></span></a>
+      <div class="restaurant-switch"><span class="restaurant-avatar">R</span><span class="restaurant-switch-copy"><small>VOTRE ÉTABLISSEMENT</small><b id="sidebar-restaurant-name">Mon restaurant</b></span><span class="switch-chevron">⌄</span></div>
+      <div class="side-caption">ESPACE DE TRAVAIL</div>
+      <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
+        <button class="nav-link active" data-view="dashboard"><span class="nav-icon">⌂</span><span>Tableau de bord</span></button>
+        <button class="nav-link" data-view="orders"><span class="nav-icon">≋</span><span>Commandes</span><span id="nav-orders-count" class="nav-count hidden">0</span></button>
+        <button class="nav-link" data-view="menu"><span class="nav-icon">▤</span><span>Menu digital</span></button>
+        <button class="nav-link" data-view="tables"><span class="nav-icon">▦</span><span>Tables & QR codes</span></button>
+        <button class="nav-link" data-view="restaurant"><span class="nav-icon">⚙</span><span>Mon restaurant</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="connection-state"><i></i><span>Connexion sécurisée</span></div><div class="sidebar-user"><span id="user-avatar" class="user-avatar">Q</span><span class="sidebar-user-copy"><b id="user-email">Compte QRESTO</b><small>Propriétaire</small></span><button id="logout-button" class="logout-icon" title="Se déconnecter" aria-label="Se déconnecter">↗</button></div></div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div class="topbar-title"><span class="topbar-overline">GESTION DE VOTRE ÉTABLISSEMENT</span><h1 id="page-title">Tableau de bord</h1></div>
+        <div class="topbar-actions"><span class="live-indicator"><i></i> En direct</span><button id="refresh-button" class="icon-button" aria-label="Actualiser" title="Actualiser">↻</button><span class="topbar-avatar" id="topbar-avatar">Q</span></div>
+      </header>
+      <div id="workspace-content" class="workspace-content">
+        <div class="loading-state"><span class="spinner"></span><p>Ouverture de votre espace…</p></div>
+      </div>
+      <footer class="workspace-footer"><span>QRESTO</span><span>SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</span><span>Votre restaurant, votre rythme.</span></footer>
+    </section>
+  </div>
+
+  <div id="modal-root"></div>
+</body>
+</html>
