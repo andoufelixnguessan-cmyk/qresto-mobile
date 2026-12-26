@@ -189,16 +189,16 @@ export default function App() {
         try{qr.toDataURL((value:string)=>value?resolve(value):reject(new Error("Impossible de générer l’image du QR code.")));}catch(e){reject(e);}
       });
       const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-      *{box-sizing:border-box}body{margin:0;background:#0f172a;color:#0f172a;font-family:Arial,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      *{box-sizing:border-box}body{margin:0;background:#fffaf5;color:#292524;font-family:Arial,sans-serif;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
       .page{min-height:100vh;padding:42px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center}.page:before{content:"";position:fixed;inset:18px;border:1px solid rgba(249,115,22,.45);border-radius:18px;pointer-events:none}
       .brand{font-size:15px;letter-spacing:6px;color:#f97316;font-weight:800;margin-bottom:10px}
-      .tag{font-size:10px;letter-spacing:2px;color:#64748b;margin-bottom:44px}
-      .card{background:#1e293b;border:2px solid #f97316;border-radius:26px;padding:34px 28px;width:100%;max-width:480px}
-      h1{font-size:28px;margin:0 0 10px;color:#0f172a}p{color:#64748b;font-size:14px;margin:0 0 26px}
+      .tag{font-size:10px;letter-spacing:2px;color:#78716c;margin-bottom:44px}
+      .card{background:#ffffff;border:2px solid #f97316;border-radius:26px;padding:34px 28px;width:100%;max-width:480px}
+      h1{font-size:28px;margin:0 0 10px;color:#292524}p{color:#78716c;font-size:14px;margin:0 0 26px}
       img{width:250px;height:250px;background:#fff;padding:12px;border-radius:14px}
       .restaurant-label{font-size:10px;letter-spacing:3px;color:#f97316;font-weight:800;margin-bottom:10px}.scan{font-size:12px;letter-spacing:2px;color:#fff7ed;font-weight:bold;margin-top:25px}
-      .foot{font-size:11px;color:#64748b;margin-top:35px}
-      @media print{body{background:#0f172a;color:#0f172a}.page{min-height:auto}.card{background:#1e293b;border-color:#f97316}h1{color:#0f172a}p,.foot{color:#64748b}}
+      .foot{font-size:11px;color:#78716c;margin-top:35px}
+      @media print{body{background:#fffaf5;color:#292524}.page{min-height:auto}.card{background:#ffffff;border-color:#f97316}h1{color:#292524}p,.foot{color:#78716c}}
       </style></head><body><main class="page"><div class="brand">Q-Resto</div><div class="tag">SIMPLIFIEZ · COMMANDEZ · SAVOUREZ</div>
       <section class="card"><div class="restaurant-label">RESTAURANT</div><h1>${restaurant?.name||"Restaurant"}</h1><p>${table.table_name}</p><img src="data:image/png;base64,${dataUrl}" /><div class="scan">SCANNER POUR COMMANDER</div></section>
       <div class="foot">Scannez ce QR code avec l’appareil photo de votre téléphone.</div></main></body></html>`;
