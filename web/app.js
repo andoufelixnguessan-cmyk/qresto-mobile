@@ -22,6 +22,7 @@ const dateOnly = value => new Date(value).toLocaleDateString("fr-FR",{day:"2-dig
 const statusLabels = {awaiting_payment:"À payer",paid:"Payée",accepted:"Acceptée",preparing:"En préparation",ready:"Prête",completed:"Terminée",rejected:"Refusée",cancelled:"Annulée"};
 const statusClass = value => ["completed","ready"].includes(value)?"status-done":["rejected","cancelled"].includes(value)?"status-cancel":["accepted","preparing"].includes(value)?"status-progress":"status-new";
 const statusLabel = value => statusLabels[value] || value;
+const orderContext = order => order.service_type==="delivery"?"Livraison":order.service_type==="takeaway"?"À emporter":state.tables.find(t=>t.id===order.table_id)?.table_name||"Sur place";
 const activeOrders = () => state.orders.filter(o=>!["completed","rejected","cancelled"].includes(o.status));
 const newOrders = () => state.orders.filter(o=>["awaiting_payment","paid"].includes(o.status));
 const acceptedOrders = () => state.orders.filter(o=>["accepted","preparing","ready"].includes(o.status));
@@ -79,7 +80,7 @@ async function loadWorkspace() {
   if(!restaurant){state.restaurant=null;showScreen("setup");return;}
   state.restaurant=restaurant;
   const [orders,products,tables,categories]=await Promise.all([
-    supabase.from("orders").select("id,order_number,customer_name,customer_note,status,total_xof,created_at,table_id").eq("restaurant_id",restaurant.id).order("created_at",{ascending:false}).limit(100),
+    supabase.from("orders").select("id,order_number,customer_name,customer_note,status,total_xof,created_at,table_id,service_type,customer_phone,delivery_address").eq("restaurant_id",restaurant.id).order("created_at",{ascending:false}).limit(100),
     supabase.from("products").select("id,name,description,image_url,price_xof,is_available,category_id").eq("restaurant_id",restaurant.id).order("sort_order"),
     supabase.from("restaurant_tables").select("id,table_name,capacity,qr_token,is_active").eq("restaurant_id",restaurant.id).order("created_at"),
     supabase.from("categories").select("id,name,sort_order,is_active").eq("restaurant_id",restaurant.id).order("sort_order")
@@ -116,8 +117,7 @@ function empty(title,description){
   return '<div class="empty-state"><strong>'+esc(title)+'</strong>'+esc(description)+'</div>';
 }
 function orderRow(order,compact=false){
-  const table=state.tables.find(t=>t.id===order.table_id);
-  return '<div class="order-row"><div class="order-symbol">#'+esc(order.order_number)+'</div><div class="order-main"><b>'+esc(order.customer_name||"Client")+' · '+esc(table?.table_name||"Commande")+'</b><small>'+esc(dateTime(order.created_at))+' · <span class="status-pill '+statusClass(order.status)+'">'+esc(statusLabel(order.status))+'</span></small></div><div class="order-side"><b>'+money(order.total_xof)+'</b><small>'+(!compact?'<button class="link-button" data-action="order-details" data-id="'+esc(order.id)+'">Voir le détail</button>':"")+'</small></div></div>';
+  return '<div class="order-row"><div class="order-symbol">#'+esc(order.order_number)+'</div><div class="order-main"><b>'+esc(order.customer_name||"Client")+' · '+esc(orderContext(order))+'</b><small>'+esc(dateTime(order.created_at))+' · <span class="status-pill '+statusClass(order.status)+'">'+esc(statusLabel(order.status))+'</span></small></div><div class="order-side"><b>'+money(order.total_xof)+'</b><small>'+(!compact?'<button class="link-button" data-action="order-details" data-id="'+esc(order.id)+'">Voir le détail</button>':"")+'</small></div></div>';
 }
 function renderDashboard(){
   const today=new Date().toDateString();
@@ -140,7 +140,7 @@ function renderOrders(){
   const tabs=[["new","Nouvelles",newOrders().length],["accepted","Acceptées",acceptedOrders().length],["closed","Terminées",closedOrders().length]];
   return pageIntro("Suivi des commandes","Retrouvez chaque commande selon son avancement. Les nouvelles commandes se synchronisent automatiquement.")+
   '<div class="toolbar"><div class="tabs">'+tabs.map(([key,label,count])=>'<button class="tab-button '+(state.orderFilter===key?"active":"")+'" data-action="order-filter" data-filter="'+key+'">'+label+' · '+count+'</button>').join("")+'</div><span class="live-indicator"><i></i> Actualisation en direct</span></div>'+
-  '<div class="panel"><div class="order-list">'+(orders.length?orders.map(o=>'<div class="order-row"><div class="order-symbol">#'+esc(o.order_number)+'</div><div class="order-main"><b>'+esc(o.customer_name||"Client")+'</b><small>'+esc(dateTime(o.created_at))+' · '+esc(state.tables.find(t=>t.id===o.table_id)?.table_name||"Commande")+' · <span class="status-pill '+statusClass(o.status)+'">'+esc(statusLabel(o.status))+'</span></small></div><div class="order-side"><b>'+money(o.total_xof)+'</b><small><button class="link-button" data-action="order-details" data-id="'+esc(o.id)+'">Détails</button></small></div><div class="table-actions">'+nextStatusButton(o)+'</div></div>').join(""):empty("Aucune commande dans cette catégorie","Les commandes apparaîtront ici dès qu'un client aura passé commande."))+'</div></div>';
+  '<div class="panel"><div class="order-list">'+(orders.length?orders.map(o=>'<div class="order-row"><div class="order-symbol">#'+esc(o.order_number)+'</div><div class="order-main"><b>'+esc(o.customer_name||"Client")+'</b><small>'+esc(dateTime(o.created_at))+' · '+esc(orderContext(o))+' · <span class="status-pill '+statusClass(o.status)+'">'+esc(statusLabel(o.status))+'</span></small></div><div class="order-side"><b>'+money(o.total_xof)+'</b><small><button class="link-button" data-action="order-details" data-id="'+esc(o.id)+'">Détails</button></small></div><div class="table-actions">'+nextStatusButton(o)+'</div></div>').join(""):empty("Aucune commande dans cette catégorie","Les commandes apparaîtront ici dès qu'un client aura passé commande."))+'</div></div>';
 }
 function nextStatusButton(order){
   const next={awaiting_payment:"accepted",paid:"accepted",accepted:"preparing",preparing:"ready",ready:"completed"}[order.status];
@@ -259,7 +259,8 @@ async function showOrderDetails(id){
   const {data,error}=await supabase.from("order_items").select("product_name,unit_price_xof,quantity,note,line_total_xof").eq("order_id",id).eq("restaurant_id",state.restaurant.id).order("created_at");
   if(error){toast(error.message,"error");return;}
   const lines=(data||[]).map(item=>'<div class="order-detail-line"><span><b>'+esc(item.quantity)+' × '+esc(item.product_name)+'</b>'+(item.note?'<small>'+esc(item.note)+'</small>':"")+'</span><strong>'+money(item.line_total_xof??item.unit_price_xof*item.quantity)+'</strong></div>').join("");
-  openModal("Commande #"+order.order_number,'<p class="stat-note">'+esc(order.customer_name||"Client")+' · '+esc(dateTime(order.created_at))+'</p><div class="order-detail-list">'+(lines||empty("Aucun article","Le détail de cette commande n'est pas disponible."))+'</div><div class="order-total"><span>Total</span><span>'+money(order.total_xof)+'</span></div>');
+  const details='<p class="stat-note">'+esc(order.customer_name||"Client")+' · '+esc(dateTime(order.created_at))+'</p><p class="stat-note"><b>'+esc(orderContext(order))+'</b>'+(order.customer_phone?' · '+esc(order.customer_phone):"")+(order.delivery_address?'<br>'+esc(order.delivery_address):"")+'</p>';
+  openModal("Commande #"+order.order_number,details+'<div class="order-detail-list">'+(lines||empty("Aucun article","Le détail de cette commande n’est pas disponible."))+'</div><div class="order-total"><span>Total</span><span>'+money(order.total_xof)+'</span></div>');
 }
 function openModal(title,body){
   $("#modal-root").innerHTML='<div class="modal-backdrop" data-action="close-modal"><section class="modal-card" role="dialog" aria-modal="true"><div class="modal-head"><h3>'+esc(title)+'</h3><button class="modal-close" data-action="close-modal" aria-label="Fermer">×</button></div>'+body+'</section></div>';
