@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Check QRESTO web JavaScript
+        run: node --check web/app.js
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
