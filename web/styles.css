@@ -108,3 +108,5 @@ body{background:radial-gradient(ellipse at 50% -15%,rgba(201,164,92,.14),transpa
 .password-toggle{position:absolute;right:9px;top:50%;transform:translateY(-50%);border:1px solid rgba(201,164,92,.35);background:#30271D;color:#E8D4A1;border-radius:7px;padding:6px 9px;font-size:10px;font-weight:800;cursor:pointer}
 .password-toggle:hover{background:#3B3020}
 .password-toggle:focus-visible{outline:2px solid #C9A45C;outline-offset:2px}
+
+.auth-login-button{background:#B95C50!important;color:#fff!important;border:1px solid #D98D80!important;box-shadow:none!important;min-height:42px;padding:10px 14px;border-radius:9px;font-size:13px}.auth-login-button:hover{background:#A94E45!important}
