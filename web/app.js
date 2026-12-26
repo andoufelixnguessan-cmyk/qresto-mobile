@@ -86,7 +86,7 @@ async function loadWorkspace() {
   ]);
   const failed=[orders,products,tables,categories].find(x=>x.error);
   if(failed){toast("Chargement incomplet : "+failed.error.message,"error");return;}
-  state.orders=orders.data||[];state.products=products.data||[];state.tables=tables.data||[];state.categories=categories.data||[];
+  state.orders=(orders.data||[]).reverse();state.products=products.data||[];state.tables=tables.data||[];state.categories=categories.data||[];
   $("#sidebar-restaurant-name").textContent=restaurant.name;
   $("#restaurant-avatar").textContent=initials(restaurant.name);
   updateNavCount(); subscribeRealtime(); render();
@@ -128,7 +128,7 @@ function renderDashboard(){
   statCard("Chiffre du jour",money(totalToday),"↗","Commandes non annulées")+
   statCard("Articles au menu",state.products.length,"▤","Produits enregistrés")+
   statCard("Tables équipées",state.tables.filter(t=>t.is_active).length,"▦","QR codes actifs")+
-  '</section><section class="dashboard-grid"><div class="panel"><div class="panel-heading"><div><h3>Commandes récentes</h3><p>Les dernières commandes reçues par votre restaurant.</p></div><button class="link-button" data-action="goto" data-view="orders">Toutes les commandes →</button></div><div class="order-list">'+(state.orders.length?state.orders.slice(0,6).map(o=>orderRow(o)).join(""):empty("Aucune commande pour le moment","Les commandes envoyées par vos clients apparaîtront ici."))+'</div></div>'+
+  '</section><section class="dashboard-grid"><div class="panel"><div class="panel-heading"><div><h3>Commandes récentes</h3><p>Les dernières commandes reçues par votre restaurant.</p></div><button class="link-button" data-action="goto" data-view="orders">Toutes les commandes →</button></div><div class="order-list">'+(state.orders.length?state.orders.slice(-6).reverse().map(o=>orderRow(o)).join(""):empty("Aucune commande pour le moment","Les commandes envoyées par vos clients apparaîtront ici."))+'</div></div>'+
   '<div><div class="panel"><div class="panel-heading"><div><h3>Accès rapides</h3><p>Les outils essentiels de votre service.</p></div></div><div class="quick-grid">'+
   quickCard("menu","▤","Menu digital","Gérer vos articles")+quickCard("tables","▦","Tables & QR codes","Créer vos QR codes")+quickCard("orders","≋","Commandes","Suivre le service")+quickCard("restaurant","⚙","Restaurant","Modifier vos infos")+
   '</div></div><div class="panel"><div class="panel-heading"><div><h3>État de votre espace</h3><p>Votre établissement est prêt à recevoir des commandes.</p></div></div><div class="connection-state"><i></i><span>Synchronisation active avec QRESTO</span></div></div></div></section>';
